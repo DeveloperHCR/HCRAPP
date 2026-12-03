@@ -56,7 +56,7 @@ The DevX OS browser demo is an interactive website simulation with Files, Notes,
 
 ### DevX Billing demo safety
 
-The HCRAPP invoice workspace (`pages/devx-billing.html`) saves invoices only in browser storage when you select **Save invoice**; use export/backup to keep a separate copy. It does not send invoices to a server. Browser storage is not encrypted and is available to pages on the same origin, so avoid real customer or payment information on shared devices.
+The HCRAPP invoice workspace (`pages/devx-billing.html`) saves invoices only in this browser when you select **Save invoice**; use export/backup to keep a separate copy. Data uses the `devxbilling:` browser-storage namespace, and older HCRAPP `hcr-billing-*` records are migrated on first open. Import validates versioned backups and rejects duplicate invoice numbers. Billing data is not encrypted or cloud-synced; use **Delete Billing Data** to remove its local records and avoid real customer or payment information on shared devices.
 
 The separate [DevX_Billing repository](https://github.com/DeveloperHCR/DevX_Billing) also publishes a hosted demo. It is a different application with its own behavior and privacy details; review that project's source before entering any data. Do not assume the separate demo and this local HCRAPP workspace share the same features or storage guarantees.
 
@@ -105,10 +105,10 @@ On startup, `termux.py` shows a professional centered terminal interface, comple
 - `First Time Setup`
 - `Name: USER`
 - `Admin password: must be configured before access`
-- `Local Server: http://127.0.0.1:3383`
+- `Local Server: configured localhost-only service`
 - `Admin: Protected`
 
-The local Python service runs from `pages/notinwebsite/local.py` and binds to localhost only by default (`http://127.0.0.1:3383`). The public GitHub Pages website does **not** execute Python; it only provides the interface, links, and documentation. If published, `pages/notinwebsite/local.py` may be available as static source on GitHub Pages, but it runs only on localhost via Termux/local Python. The actual Python service continues running locally in Termux/local environment.
+The local Python service runs from `pages/notinwebsite/local.py` and binds to localhost only. Its local connection settings are not shown in the public website UI. GitHub Pages does **not** execute Python; it only provides static pages. If published, the service source may be available as static text, but it runs only when started in a local Termux/developer environment.
 
 #### Launcher options (`termux.py`)
 
@@ -117,7 +117,7 @@ python3 termux.py            # show startup interface and initialize/start local
 python3 termux.py --show     # show interface/status without starting the service
 python3 termux.py --setup    # run setup and initialize/start the local service
 python3 termux.py --no-start # show/setup without starting the local service
-python3 termux.py --name "USER" --port 3383
+python3 termux.py --name "USER"
 ```
 
 #### Local service (`pages/notinwebsite/local.py`)
@@ -125,7 +125,7 @@ python3 termux.py --name "USER" --port 3383
 The local service provides an optional localhost-only admin/setup dashboard and API. It is a separate developer/deployment option, not part of the hosted site's runtime.
 
 ```bash
-python3 pages/notinwebsite/local.py --host 127.0.0.1 --port 3383
+python3 pages/notinwebsite/local.py
 python3 pages/notinwebsite/local.py --status
 python3 pages/notinwebsite/local.py --set-admin-password
 ```

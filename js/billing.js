@@ -2,7 +2,18 @@
   const $ = (id) => document.getElementById(id);
   const rows = $("rows");
   const status = $("message");
+  const STORAGE_KEYS = {
+    nextInvoice: "devxbilling:next-invoice",
+    invoices: "devxbilling:invoices",
+    lastInvoice: "devxbilling:last",
+  };
+  const LEGACY_STORAGE_KEYS = {
+    nextInvoice: "hcr-billing-next-invoice",
+    invoices: "hcr-billing-invoices",
+    lastInvoice: "hcr-billing-last",
+  };
   let saved = false;
+  let fallbackFullscreen = false;
 
   const today = () => {
     const date = new Date();
@@ -11,13 +22,13 @@
   const newInvoiceNumber = () => {
     const day = today().replace(/-/g, "");
     try {
-      const previous = Number.parseInt(localStorage.getItem("hcr-billing-next-invoice"), 10);
+      const previous = Number.parseInt(localStorage.getItem(STORAGE_KEYS.nextInvoice), 10);
       let sequence = Number.isSafeInteger(previous) && previous > 0 ? previous : 1;
-      const savedInvoices = JSON.parse(localStorage.getItem("hcr-billing-invoices") || "[]");
+      const savedInvoices = JSON.parse(localStorage.getItem(STORAGE_KEYS.invoices) || "[]");
       if (!Array.isArray(savedInvoices)) throw new Error("invalid invoice list");
       const used = new Set(savedInvoices.map((invoice) => invoice?.invoice).filter((value) => typeof value === "string"));
       while (used.has(`INV-${day}-${String(sequence).padStart(4, "0")}`)) sequence += 1;
-      localStorage.setItem("hcr-billing-next-invoice", String(sequence + 1));
+      localStorage.setItem(STORAGE_KEYS.nextInvoice, String(sequence + 1));
       return `INV-${day}-${String(sequence).padStart(4, "0")}`;
     } catch {
       status.textContent = "Browser storage is unavailable; this invoice number is temporary and invoices cannot be saved here.";
@@ -151,7 +162,7 @@
   };
 
   const readInvoices = () => {
-    const stored = localStorage.getItem("hcr-billing-invoices");
+    const stored = localStorage.getItem(STORAGE_KEYS.invoices);
     const invoices = stored === null ? [] : JSON.parse(stored);
     if (!Array.isArray(invoices)) throw new Error("invalid store");
     return invoices;
@@ -187,8 +198,10 @@
     const str = (item, fallback = "") => typeof item === "string" ? item.slice(0, 120) : fallback;
     if (!Array.isArray(value.rows) || value.rows.length > 100) throw new Error("invalid");
     const number = (item, fallback = 0) => {
+      if (item === undefined || item === null) return fallback;
       const parsed = Number(item);
-      return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
+      if (!Number.isFinite(parsed) || parsed < 0) throw new Error("invalid number");
+      return parsed;
     };
     const normalizedRows = value.rows.map((item) => {
       const legacy = Array.isArray(item);
@@ -218,6 +231,32 @@
     };
   };
 
+  const migrateLegacyStorage = () => {
+    let conflict = false;
+    try {
+      for (const [name, oldKey] of Object.entries(LEGACY_STORAGE_KEYS)) {
+        const oldValue = localStorage.getItem(oldKey);
+        if (oldValue === null) continue;
+        const newKey = STORAGE_KEYS[name];
+        const newValue = localStorage.getItem(newKey);
+        if (newValue !== null && newValue !== oldValue) {
+          conflict = true;
+          continue;
+        }
+        if (newValue === null) {
+          localStorage.setItem(newKey, oldValue);
+          if (localStorage.getItem(newKey) !== oldValue) throw new Error("migration verification failed");
+        }
+        localStorage.removeItem(oldKey);
+      }
+      if (conflict) {
+        status.textContent = "Existing DevX Billing data was kept. Conflicting older records were left untouched under the legacy storage keys.";
+      }
+    } catch {
+      status.textContent = "Billing storage migration did not complete. Existing data was preserved where possible; export a backup before clearing browser data.";
+    }
+  };
+
   const loadInvoice = (invoice, persisted = false) => {
     const data = normalizeInvoice(invoice);
     $("shop").value = data.shop;
@@ -241,8 +280,8 @@
       const invoices = readInvoices();
       const updated = invoices.filter((invoice) => invoice?.invoice !== data.invoice);
       updated.unshift(data);
-      localStorage.setItem("hcr-billing-invoices", JSON.stringify(updated));
-      localStorage.setItem("hcr-billing-last", JSON.stringify(data));
+      localStorage.setItem(STORAGE_KEYS.invoices, JSON.stringify(updated));
+      localStorage.setItem(STORAGE_KEYS.lastInvoice, JSON.stringify(data));
       saved = true;
       status.textContent = "Invoice saved in this browser. Export a backup for a separate copy.";
       refreshSavedInvoices();
@@ -317,7 +356,7 @@
   });
   $("restore-last").addEventListener("click", () => {
     try {
-      const stored = localStorage.getItem("hcr-billing-last");
+      const stored = localStorage.getItem(STORAGE_KEYS.lastInvoice);
       if (!stored) {
         status.textContent = "No locally saved invoice was found.";
         return;
@@ -339,13 +378,21 @@
     try {
       const backup = JSON.parse(await file.text());
       if (backup && Array.isArray(backup.invoices)) {
+        if (backup.version !== 1 || backup.invoices.length > 1000) throw new Error("unsupported backup");
         const imported = backup.invoices.map(normalizeInvoice);
+        const importedNumbers = imported.map((invoice) => invoice.invoice);
+        if (new Set(importedNumbers).size !== importedNumbers.length) throw new Error("duplicate invoice number");
         const current = readInvoices();
-        const merged = [...imported, ...current.filter((savedInvoice) =>
-          !imported.some((importedInvoice) => importedInvoice.invoice === savedInvoice?.invoice)
-        )];
-        localStorage.setItem("hcr-billing-invoices", JSON.stringify(merged));
-        if (imported.length) localStorage.setItem("hcr-billing-last", JSON.stringify(imported[0]));
+        const merged = [...imported];
+        const seen = new Set(importedNumbers);
+        current.forEach((savedInvoice) => {
+          if (typeof savedInvoice?.invoice === "string" && !seen.has(savedInvoice.invoice)) {
+            seen.add(savedInvoice.invoice);
+            merged.push(savedInvoice);
+          }
+        });
+        localStorage.setItem(STORAGE_KEYS.invoices, JSON.stringify(merged));
+        if (imported.length) localStorage.setItem(STORAGE_KEYS.lastInvoice, JSON.stringify(imported[0]));
         refreshSavedInvoices();
         status.textContent = `Imported ${imported.length} invoice(s). The current invoice was not changed.`;
       } else {
@@ -356,10 +403,29 @@
     }
   });
 
+  $("delete-data").addEventListener("click", () => {
+    if (!window.confirm("Delete all DevX Billing invoices and local billing data from this browser? This cannot be undone. Export a backup first if you need a copy.")) return;
+    try {
+      [...Object.values(STORAGE_KEYS), ...Object.values(LEGACY_STORAGE_KEYS)].forEach((key) => localStorage.removeItem(key));
+      $("invoice").value = newInvoiceNumber();
+      $("date").value = today();
+      $("customer").value = "";
+      $("received").value = "0";
+      rows.replaceChildren();
+      addProduct();
+      saved = false;
+      refreshSavedInvoices();
+      calculate();
+      status.textContent = "DevX Billing data was deleted from this browser.";
+    } catch {
+      status.textContent = "Some DevX Billing data could not be deleted from browser storage.";
+    }
+  });
+
   const enterButton = $("enterfs");
   const exitButton = $("exitfs");
   const syncFullscreen = () => {
-    const active = Boolean(document.fullscreenElement);
+    const active = Boolean(document.fullscreenElement) || fallbackFullscreen;
     document.body.classList.toggle("fullscreen-billing", active);
     enterButton.hidden = active;
     exitButton.setAttribute("aria-hidden", String(!active));
@@ -367,30 +433,51 @@
   };
   enterButton.addEventListener("click", async () => {
     if (!document.documentElement.requestFullscreen) {
-      status.textContent = "Fullscreen is not supported by this browser.";
+      fallbackFullscreen = true;
+      syncFullscreen();
+      status.textContent = "Browser fullscreen is unavailable. Expanded billing view is active; use Exit Fullscreen to leave.";
       return;
     }
     try {
       await document.documentElement.requestFullscreen();
       status.textContent = "Fullscreen billing workspace enabled. Press Escape or use Exit Fullscreen to leave.";
     } catch {
-      status.textContent = "Could not enter fullscreen. Check browser permissions and try again.";
+      fallbackFullscreen = true;
+      syncFullscreen();
+      status.textContent = "Browser fullscreen was blocked. Expanded billing view is active; use Exit Fullscreen to leave.";
     }
   });
   exitButton.addEventListener("click", async () => {
-    if (!document.fullscreenElement) return;
+    if (!document.fullscreenElement) {
+      fallbackFullscreen = false;
+      syncFullscreen();
+      status.textContent = "Fullscreen billing view closed.";
+      return;
+    }
     try {
       await document.exitFullscreen();
     } catch {
       status.textContent = "Could not exit fullscreen. Press Escape or use the browser's fullscreen controls.";
     }
   });
-  document.addEventListener("fullscreenchange", syncFullscreen);
+  document.addEventListener("fullscreenchange", () => {
+    if (!document.fullscreenElement) fallbackFullscreen = false;
+    syncFullscreen();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && fallbackFullscreen) {
+      fallbackFullscreen = false;
+      syncFullscreen();
+      status.textContent = "Fullscreen billing view closed.";
+    }
+  });
 
+  migrateLegacyStorage();
   $("invoice").value = newInvoiceNumber();
   $("date").value = today();
-  addProduct({ name: "Software service", quantity: 1, price: 1000 });
+  addProduct();
   refreshSavedInvoices();
   syncFullscreen();
   calculate();
+  if (window.location.hash === "#fullscreen") enterButton.click();
 })();

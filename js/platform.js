@@ -296,27 +296,56 @@
         <div><strong>SERVER STATUS</strong><p id="hcr-server-state" role="status" aria-live="polite">Checking local service…</p></div>
         <button id="hcr-server-refresh" class="hcr-icon-button hcr-refresh-button" type="button">Refresh Status</button>
       </div>
-      <p class="hcr-server-address">Server Address: <code>http://127.0.0.1:3383</code> · Port 3383</p>
-      <p class="hcr-server-note">Status reflects an actual local health-check response. GitHub Pages cannot start or stop services on your device.</p>`;
+      <p id="hcr-server-last-check" class="hcr-server-note">Last successful health check: Not checked this session.</p>
+      <p class="hcr-server-note">The hosted website does not imply that a local service is running. “Running” appears only after a successful local health check.</p>`;
     document.querySelector('footer')?.before(panel);
     const state = panel.querySelector('#hcr-server-state');
+    const lastCheck = panel.querySelector('#hcr-server-last-check');
     const refresh = panel.querySelector('#hcr-server-refresh');
+    const lastSuccessfulCheck = (() => {
+      try {
+        return sessionStorage.getItem('hcr-local-service-last-success');
+      } catch {
+        return null;
+      }
+    })();
+    if (lastSuccessfulCheck) {
+      const date = new Date(lastSuccessfulCheck);
+      if (!Number.isNaN(date.getTime())) {
+        lastCheck.textContent = `Last successful health check: ${date.toLocaleString()}`;
+      }
+    }
     const check = async () => {
       refresh.disabled = true;
       state.textContent = 'Checking local service…';
       state.classList.remove('is-running');
+      if (!navigator.onLine) {
+        state.textContent = 'Offline — live service status is unavailable.';
+        refresh.disabled = false;
+        return;
+      }
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 4000);
       try {
         const response = await fetch('http://127.0.0.1:3383/health', {
           cache: 'no-store',
-          signal: AbortSignal.timeout(4000)
+          signal: controller.signal
         });
         const health = await response.json();
         if (!response.ok || health.ok !== true || health.running !== true) throw new Error('unavailable');
-        state.textContent = '● Server is still running.';
+        state.textContent = '● SERVER IS STILL RUNNING.';
         state.classList.add('is-running');
-      } catch {
-        state.textContent = 'Local service unavailable — the health check did not succeed.';
+        const checkedAt = new Date();
+        lastCheck.textContent = `Last successful health check: ${checkedAt.toLocaleString()}`;
+        try {
+          sessionStorage.setItem('hcr-local-service-last-success', checkedAt.toISOString());
+        } catch {
+          lastCheck.textContent += ' (not saved for this session)';
+        }
+      } catch (error) {
+        state.textContent = 'LOCAL DEVELOPERHCR SERVICE — NOT CONNECTED';
       } finally {
+        window.clearTimeout(timeout);
         refresh.disabled = false;
       }
     };

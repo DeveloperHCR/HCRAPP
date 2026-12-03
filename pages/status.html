@@ -1,14 +1,133 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Status | DeveloperHCR</title>
-<style>:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#07131f;color:#eef6ff}a{color:inherit;text-decoration:none}.wrap{width:min(1000px,calc(100% - 2rem));margin:auto}.top{border-bottom:1px solid rgba(148,163,184,.18);padding:1rem}.top a{color:#67e8f9}.card{border:1px solid rgba(148,163,184,.18);border-radius:16px;padding:1rem;margin:1rem 0;background:rgba(12,24,38,.92)}.row{display:flex;justify-content:space-between;gap:1rem;padding:.7rem 0;border-bottom:1px solid rgba(148,163,184,.12)}.row:last-child{border:0}.state{color:#34d399}.offline{color:#f87171}.warn{color:#fbbf24}button{border:1px solid rgba(148,163,184,.18);border-radius:10px;background:#67e8f9;color:#04151d;padding:.7rem 1rem;font-weight:700;cursor:pointer}</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#07131f">
+  <title>Status | DeveloperHCR</title>
+  <style>
+    :root{color-scheme:dark;--bg:#07131f;--panel:#0c1a29;--text:#eef6ff;--muted:#a9bdce;--line:#294158;--accent:#67e8f9;--ok:#34d399;--warn:#fbbf24;--bad:#f87171}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+    a{color:var(--accent)}.wrap{width:min(920px,calc(100% - 2rem));margin:auto}.top{padding:1rem 0;border-bottom:1px solid var(--line)}
+    main{padding:2rem 0 5rem}.card{border:1px solid var(--line);border-radius:16px;padding:1rem clamp(1rem,3vw,1.5rem);margin:1rem 0;background:var(--panel)}
+    .row{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;padding:.75rem 0;border-bottom:1px solid var(--line)}
+    .row:last-child{border:0}.state{color:var(--ok)}.warn{color:var(--warn)}.offline{color:var(--bad)}
+    button{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--accent);color:#04151d;padding:.65rem 1rem;font:inherit;font-weight:700;cursor:pointer}
+    button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+    .muted{color:var(--muted)}@media(max-width:520px){.row{display:grid;gap:.2rem}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  </style>
 </head>
-<body><header class="top"><div class="wrap"><a href="home.html">← DeveloperHCR™</a></div></header><main class="wrap"><h1>DeveloperHCR Status</h1><p>Checks run in this browser. GitHub Pages may not expose a local service.</p><section class="card" id="status"><div class="row"><span>Website</span><strong class="state" id="website">Checking…</strong></div><div class="row"><span>Engine</span><strong class="state" id="engine">Checking…</strong></div><div class="row"><span>Downloads</span><strong class="state" id="downloads">Checking…</strong></div><div class="row"><span>Documentation</span><strong class="state" id="docs">Checking…</strong></div><div class="row"><span>GitHub integration</span><strong id="github">Checking…</strong></div><div class="row"><span>API services</span><strong class="warn">Not connected</strong></div><div class="row"><span>Local services</span><strong id="local">Checking…</strong></div></section><button id="refresh">Refresh Status</button></main>
-<script src="../js/platform.js"></script><script>
-async function checkFile(id,url){try{const r=await fetch(url,{cache:'no-store'});const el=document.getElementById(id);el.textContent=r.ok?'Operational':'Offline';el.className=r.ok?'state':'offline'}catch(e){const el=document.getElementById(id);el.textContent='Offline';el.className='offline'}}
-async function github(){try{const r=await fetch('https://api.github.com/repos/DeveloperHCR/HCRAPP',{headers:{Accept:'application/vnd.github+json'}});const el=document.getElementById('github');el.textContent=r.ok?'Operational':'Degraded';el.className=r.ok?'state':'warn'}catch(e){document.getElementById('github').textContent='Unavailable';document.getElementById('github').className='offline'}}
-async function refresh(){document.getElementById('website').textContent=navigator.onLine?'Operational':'Offline';document.getElementById('website').className=navigator.onLine?'state':'offline';await Promise.all([checkFile('engine','search.html'),checkFile('downloads','downloads.html'),checkFile('docs','documentation.html'),github(),checkLocal()])}
-async function checkLocal(){try{const r=await fetch('http://127.0.0.1:3383/health',{cache:'no-store'});const health=await r.json();const ok=r.ok&&health.ok===true&&health.running===true;document.getElementById('local').textContent=ok?'Server is still running':'Unavailable';document.getElementById('local').className=ok?'state':'offline'}catch(e){document.getElementById('local').textContent='Offline';document.getElementById('local').className='offline'}}
-document.getElementById('refresh').onclick=refresh;refresh();
-</script></body></html>
+<body>
+  <header class="top"><div class="wrap"><a href="home.html">← DeveloperHCR™</a></div></header>
+  <main class="wrap">
+    <h1>DeveloperHCR Status</h1>
+    <p class="muted">Checks show the latest response available to this browser. Cached pages and static hosting do not prove a backend or local computer is running.</p>
+    <section class="card" aria-live="polite">
+      <div class="row"><span>HCRAPP Home</span><strong id="website" class="warn">Checking…</strong></div>
+      <div class="row"><span>DeveloperHCR Engine</span><strong id="engine" class="warn">Checking…</strong></div>
+      <div class="row"><span>DevX Billing (browser-local app)</span><strong id="billing" class="warn">Checking…</strong></div>
+      <div class="row"><span>Downloads</span><strong id="downloads" class="warn">Checking…</strong></div>
+      <div class="row"><span>Documentation</span><strong id="docs" class="warn">Checking…</strong></div>
+      <div class="row"><span>GitHub public API</span><strong id="github" class="warn">Checking…</strong></div>
+      <div class="row"><span>AI service</span><strong class="warn">NOT CONFIGURED</strong></div>
+      <div class="row"><span>LOCAL DEVELOPERHCR SERVICE</span><strong id="local" class="warn">Checking…</strong></div>
+      <p id="local-last-check" class="muted">Last successful local health check: Not checked this session.</p>
+    </section>
+    <button id="refresh" type="button">Refresh Status</button>
+  </main>
+  <script src="../js/platform.js"></script>
+  <script>
+    const setState = (id, message, kind) => {
+      const element = document.getElementById(id);
+      element.textContent = message;
+      element.className = kind;
+    };
+    async function checkPage(id, path) {
+      if (!navigator.onLine) {
+        setState(id, "Offline — live page check unavailable", "offline");
+        return;
+      }
+      try {
+        const response = await fetch(path, { cache: "no-store" });
+        setState(id, response.ok ? "Page reachable" : `Unavailable (HTTP ${response.status})`, response.ok ? "state" : "offline");
+      } catch {
+        setState(id, "Unavailable", "offline");
+      }
+    }
+    async function checkGitHub() {
+      if (!navigator.onLine) {
+        setState("github", "Offline", "offline");
+        return;
+      }
+      try {
+        const response = await fetch("https://api.github.com/repos/DeveloperHCR/HCRAPP", {
+          headers: { Accept: "application/vnd.github+json" },
+          cache: "no-store"
+        });
+        setState("github", response.ok ? "API reachable" : `Unavailable (HTTP ${response.status})`, response.ok ? "state" : "warn");
+      } catch {
+        setState("github", "Unavailable", "offline");
+      }
+    }
+    async function checkLocal() {
+      const element = document.getElementById("local");
+      element.textContent = "Checking…";
+      element.className = "warn";
+      if (!navigator.onLine) {
+        element.textContent = "Offline — live health check unavailable";
+        element.className = "offline";
+        return;
+      }
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 4000);
+      try {
+        const response = await fetch("http://127.0.0.1:3383/health", {
+          cache: "no-store",
+          signal: controller.signal
+        });
+        const health = await response.json();
+        if (!response.ok || health.ok !== true || health.running !== true) throw new Error("Unhealthy response");
+        element.textContent = "● SERVER IS STILL RUNNING.";
+        element.className = "state";
+        const checkedAt = new Date();
+        document.getElementById("local-last-check").textContent = `Last successful local health check: ${checkedAt.toLocaleString()}`;
+        try {
+          sessionStorage.setItem("hcr-local-service-last-success", checkedAt.toISOString());
+        } catch {
+          document.getElementById("local-last-check").textContent += " (not saved for this session)";
+        }
+      } catch {
+        element.textContent = "LOCAL DEVELOPERHCR SERVICE — NOT CONNECTED";
+        element.className = "warn";
+      } finally {
+        window.clearTimeout(timeout);
+      }
+    }
+    async function refresh() {
+      const button = document.getElementById("refresh");
+      button.disabled = true;
+      await Promise.all([
+        checkPage("website", "home.html"),
+        checkPage("engine", "search.html"),
+        checkPage("billing", "devx-billing.html"),
+        checkPage("downloads", "downloads.html"),
+        checkPage("docs", "documentation.html"),
+        checkGitHub(),
+        checkLocal()
+      ]);
+      button.disabled = false;
+    }
+    try {
+      const previous = sessionStorage.getItem("hcr-local-service-last-success");
+      if (previous && !Number.isNaN(new Date(previous).getTime())) {
+        document.getElementById("local-last-check").textContent = `Last successful local health check: ${new Date(previous).toLocaleString()}`;
+      }
+    } catch {
+      document.getElementById("local-last-check").textContent = "Last successful local health check: Not available in this browser session.";
+    }
+    document.getElementById("refresh").addEventListener("click", refresh);
+    refresh();
+  </script>
+</body>
+</html>

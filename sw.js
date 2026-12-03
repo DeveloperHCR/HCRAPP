@@ -1,4 +1,4 @@
-const CACHE = 'hcrapp-v2';
+const CACHE = 'hcrapp-v3';
 const CORE = [
   './',
   './pages/home.html',
@@ -8,10 +8,14 @@ const CORE = [
   './pages/projects.html',
   './pages/downloads.html',
   './pages/about.html',
+  './pages/status.html',
+  './pages/devx-billing.html',
   './manifest.json',
   './assets/css/platform.css',
   './assets/images/hacker-artwork.svg',
   './js/platform.js',
+  './js/about-admin.js',
+  './js/billing.js',
   './js/main.js?v=20261121-mobile',
   './js/navigation.js',
   './js/language.js',
@@ -25,7 +29,9 @@ self.addEventListener('install', event => {
   event.waitUntil(self.skipWaiting());
 });
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))));
+  event.waitUntil(caches.keys().then(keys => Promise.all(
+    keys.filter(key => key.startsWith('hcrapp-') && key !== CACHE).map(key => caches.delete(key))
+  )));
   event.waitUntil(self.clients.claim());
 });
 self.addEventListener('fetch', event => {

@@ -22,13 +22,15 @@
     .preview h3{margin:.2rem 0}.preview table{min-width:0}.preview td:last-child,.preview th:last-child{text-align:right}
     .exit-control{display:none;position:fixed;top:.75rem;left:.75rem;z-index:5;box-shadow:0 6px 24px #0008}
     body.fullscreen-billing .exit-control{display:block}body.fullscreen-billing main{width:min(1500px,calc(100% - 2rem))}
+    body.fullscreen-billing{position:fixed;inset:0;z-index:1000;min-height:100dvh;overflow:auto;background:var(--bg)}
+    body.fullscreen-billing main{min-height:calc(100dvh - 4rem)}
     @media(max-width:850px){.layout{grid-template-columns:1fr}}
     @media(max-width:520px){main{width:calc(100% - 1rem);padding-top:.6rem}.fields{grid-template-columns:1fr}.top{align-items:flex-start}}
     @media print{body{background:#fff;color:#111}.top,.actions,.exit-control,#add,#new-invoice,#message,#saved-invoice-field,#load-selected,.notice{display:none!important}main{width:100%;padding:0}.layout{display:block}.panel,.preview{background:#fff;color:#111;border:0;padding:.4rem}.preview{border-top:1px solid #444;margin-top:1rem}input{border:0!important;padding:0!important;background:transparent!important;color:#111!important}table{min-width:0}th,td{border-color:#ccc}}
   </style>
 </head>
 <body>
-  <header class="top"><strong>DevX Billing</strong><button id="enterfs" type="button">FULLSCREEN</button></header>
+  <header class="top"><a href="home.html" aria-label="Return to HCRAPP Home">← HCRAPP</a><strong>DevX Billing</strong><button id="enterfs" type="button">FULLSCREEN</button></header>
   <button id="exitfs" class="exit-control" type="button" aria-label="Exit fullscreen billing mode">EXIT FULLSCREEN</button>
   <main>
     <h1>Invoice workspace</h1>
@@ -72,11 +74,12 @@
           <button id="backup" type="button">Download backup</button>
           <button id="restore-last" type="button">Load last saved invoice</button>
           <button id="restore" type="button">Restore backup file</button>
+          <button id="delete-data" type="button">Delete Billing Data</button>
           <input id="restore-file" type="file" accept="application/json,.json" hidden>
         </div>
         <div class="field" id="saved-invoice-field" style="margin-top:1rem"><label for="saved-invoices">Saved invoices in this browser</label><select id="saved-invoices"></select></div>
         <button id="load-selected" type="button">Load selected invoice</button>
-        <p class="notice">The list and invoice contents are local to this browser. Export a backup before clearing site data or changing devices.</p>
+        <p class="notice">Billing data is stored locally in this browser on this device. It is not encrypted or cloud-synced. Export a backup before clearing site data or changing devices.</p>
         <section class="preview" aria-label="Printable invoice details">
           <h3 id="preview-shop">DeveloperHCR Store</h3>
           <p>Invoice <span id="preview-number"></span> · <span id="preview-date"></span></p>
