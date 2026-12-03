@@ -114,8 +114,12 @@ body.light-mode {
 .hcr-server-panel { width:min(1100px,calc(100% - 2rem)); margin:1.5rem auto; color:var(--hcr-text); }
 .hcr-server-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.8rem; }
 .hcr-server-heading p { margin:.35rem 0 0; color:var(--hcr-muted); }
-.hcr-server-heading p.is-running { color:var(--hcr-success); }
-.hcr-server-address,.hcr-server-note { color:var(--hcr-muted); }
+.hcr-server-heading h2 { margin:0; }
+.hcr-server-state { font-weight:700; }
+.hcr-server-state.is-online { color:var(--hcr-success); }
+.hcr-server-state.is-offline { color:#f87171; }
+.hcr-server-state.is-unconfigured { color:#fbbf24; }
+.hcr-server-error { color:#f87171; }
 .hcr-refresh-button { width:auto; padding:.5rem .8rem; }
 .hcr-refresh-button:disabled { opacity:.65; cursor:wait; }
 .hcr-mobile-nav a b { font-size:1.05rem; line-height:1; }
@@ -131,7 +135,7 @@ body.light-mode {
   .hcr-mobile-nav { display:flex; }
   body { padding-bottom:68px; }
   .hcr-offline { bottom:76px; }
-  .hcr-server-panel { margin-bottom:1.5rem; }
+  .hcr-server-panel { width:100%; margin-bottom:1.5rem; }
 }
 body.light-mode .hcr-card, body.light-mode .hcr-modal, body.light-mode .hcr-guide {
   background:var(--hcr-panel);

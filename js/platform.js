@@ -133,7 +133,7 @@
         <p><strong>Developer:</strong> DeveloperHCR</p>
         <p><a href="https://github.com/DeveloperHCR/HCRAPP" target="_blank" rel="noopener noreferrer">GitHub source</a> ·
           <a href="${page('documentation.html')}">Documentation</a> ·
-          <a href="${page('about.html')}">About and authorized administration</a> ·
+          <a href="${page('about.html')}">About and admin configuration</a> ·
           <a href="${page('privacy.html')}">Privacy, legal, and security</a> ·
           <a href="mailto:developerhcr@gmail.com">Contact</a></p>
       </div>
@@ -192,7 +192,7 @@
     { selector: 'a[href$="projects.html"]', text: 'Explore projects and apps from the project catalog.' },
     { selector: 'a[href$="downloads.html"]', text: 'Open Downloads for releases and their published details.' },
     { selector: 'a[href$="tools.html"]', text: 'Use Tools for browser-local developer, creative, and defensive utilities.' },
-    { selector: 'a[href$="about.html"]', text: 'About contains platform information and a link to the authenticated local admin service.' },
+    { selector: 'a[href$="about.html"]', text: 'About contains platform information and current admin configuration status.' },
     { selector: '.brand-logo a, [data-hcr-brand]', text: 'Select the DeveloperHCR logo to open the platform information panel.' }
   ];
   let guide = null;
@@ -287,42 +287,6 @@
     storage.remove(guideKey);
     startGuide();
   };
-
-  if (currentFile === 'home.html') {
-    const panel = document.createElement('section');
-    panel.className = 'hcr-card hcr-server-panel';
-    panel.innerHTML = `
-      <div class="hcr-server-heading">
-        <div><strong>SERVER STATUS</strong><p id="hcr-server-state" role="status" aria-live="polite">Checking local service…</p></div>
-        <button id="hcr-server-refresh" class="hcr-icon-button hcr-refresh-button" type="button">Refresh Status</button>
-      </div>
-      <p class="hcr-server-address">Server Address: <code>http://127.0.0.1:3383</code> · Port 3383</p>
-      <p class="hcr-server-note">Status reflects an actual local health-check response. GitHub Pages cannot start or stop services on your device.</p>`;
-    document.querySelector('footer')?.before(panel);
-    const state = panel.querySelector('#hcr-server-state');
-    const refresh = panel.querySelector('#hcr-server-refresh');
-    const check = async () => {
-      refresh.disabled = true;
-      state.textContent = 'Checking local service…';
-      state.classList.remove('is-running');
-      try {
-        const response = await fetch('http://127.0.0.1:3383/health', {
-          cache: 'no-store',
-          signal: AbortSignal.timeout(4000)
-        });
-        const health = await response.json();
-        if (!response.ok || health.ok !== true || health.running !== true) throw new Error('unavailable');
-        state.textContent = '● Server is still running.';
-        state.classList.add('is-running');
-      } catch {
-        state.textContent = 'Local service unavailable — the health check did not succeed.';
-      } finally {
-        refresh.disabled = false;
-      }
-    };
-    refresh.addEventListener('click', check);
-    check();
-  }
 
   if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
     navigator.serviceWorker.register(assetUrl('../sw.js').href).catch(() => {

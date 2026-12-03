@@ -1,7 +1,8 @@
-const CACHE = 'hcrapp-v2';
+const CACHE = 'hcrapp-v3';
 const CORE = [
   './',
   './pages/home.html',
+  './pages/status.html',
   './pages/search.html',
   './pages/tools.html',
   './pages/settings.html',
@@ -12,6 +13,8 @@ const CORE = [
   './assets/css/platform.css',
   './assets/images/hacker-artwork.svg',
   './js/platform.js',
+  './js/config.js',
+  './js/server-status.js',
   './js/main.js?v=20261121-mobile',
   './js/navigation.js',
   './js/language.js',

@@ -29,7 +29,7 @@ The site is a static HTML and JavaScript project served by GitHub Pages. The roo
 
 | Page | What it contains |
 | --- | --- |
-| Home | DeveloperHCR platform dashboard, featured projects, engine/tools/download/documentation links, and a real local-service health check |
+| Home | DeveloperHCR platform dashboard, featured projects, engine/tools/download/documentation links, and configured production-service status |
 | Engine | External web search with Private Session and no local history by default; local answer snippets are not a cloud AI service |
 | Projects | HCRAPP, DevX OS, DevX Billing, and Engine project details, release links, and demos |
 | Tools | Browser-local creative, system, and defensive security utilities, including local JSON, URL, hash, and regex tools |
@@ -42,11 +42,13 @@ The site is a static HTML and JavaScript project served by GitHub Pages. The roo
 
 The site supports English, Hindi, and Hinglish. Navigation, language selection, page-view badge display, and copyright year use lightweight JavaScript.
 
+The Home and Status pages make a real health request only when `js/config.js` contains a production `serviceHealthEndpoint`. The checked endpoint must be a public HTTPS health URL that allows browser CORS requests; HTTP success indicates availability, while a failing response, explicit unhealthy JSON body, timeout, or network error is shown as unavailable. This repository does not currently configure that endpoint, so the interface displays **SERVER STATUS — NOT CONFIGURED**. GitHub Pages serves static files and is not represented as a backend.
+
 Tools process input in the browser by default. The header checker sends a browser `HEAD` request only after the user enters a URL, and QR generation sends its text to the named external QR service only after explicit opt-in. Browser CORS and network policies are not bypassed.
 
 The contact form uses a `mail to:` link to open the visitor's configured email app with the message addressed to `developerhcr@gmail.com`. The visitor must review and send the email; the website itself does not transmit or store form submissions.
 
-The About page links to an optional, separate localhost management service. GitHub Pages cannot control a user's computer. The local service now fails closed until an administrator configures a server-side password; the password is hashed locally and is never placed in the website or browser storage.
+The hosted site's Admin area is marked not configured because no production authentication backend is connected. A separate local developer utility remains available through the Termux launcher; it is not used by the public website.
 
 Private Session is enabled by default and prevents the Engine from saving search queries locally. Search requests still go to the selected external provider, which may process them. The Account page is a convenience profile only, not a login or authentication system. Local preferences may be stored in browser storage; passwords and API secrets are not.
 
@@ -105,10 +107,9 @@ On startup, `termux.py` shows a professional centered terminal interface, comple
 - `First Time Setup`
 - `Name: USER`
 - `Admin password: must be configured before access`
-- `Local Server: http://127.0.0.1:3383`
 - `Admin: Protected`
 
-The local Python service runs from `pages/notinwebsite/local.py` and binds to localhost only by default (`http://127.0.0.1:3383`). The public GitHub Pages website does **not** execute Python; it only provides the interface, links, and documentation. If published, `pages/notinwebsite/local.py` may be available as static source on GitHub Pages, but it runs only on localhost via Termux/local Python. The actual Python service continues running locally in Termux/local environment.
+The local Python service is a separate developer tool in `pages/notinwebsite/local.py`. It runs only when explicitly started with Termux/local Python; it is not the production service checked by the website, and GitHub Pages does not execute it.
 
 #### Launcher options (`termux.py`)
 
@@ -117,7 +118,7 @@ python3 termux.py            # show startup interface and initialize/start local
 python3 termux.py --show     # show interface/status without starting the service
 python3 termux.py --setup    # run setup and initialize/start the local service
 python3 termux.py --no-start # show/setup without starting the local service
-python3 termux.py --name "USER" --port 3383
+python3 termux.py --name "USER"
 ```
 
 #### Local service (`pages/notinwebsite/local.py`)
@@ -125,15 +126,14 @@ python3 termux.py --name "USER" --port 3383
 The local service provides an optional localhost-only admin/setup dashboard and API. It is a separate developer/deployment option, not part of the hosted site's runtime.
 
 ```bash
-python3 pages/notinwebsite/local.py --host 127.0.0.1 --port 3383
 python3 pages/notinwebsite/local.py --status
 python3 pages/notinwebsite/local.py --set-admin-password
 ```
 
-- Bind address is enforced as localhost-only for admin safety.
+- The service binds to a loopback interface for admin safety.
 - Admin authentication is validated server-side by the local service. It fails closed until an admin password is configured; no public/default password is shipped.
 - Configure the password interactively on the developer machine before starting the service. It must be at least 12 characters and is stored locally as a salted PBKDF2 hash. Disabling authentication is not supported.
-- The About page (`pages/about.html`) links to the local admin login. No password is embedded in the page or persisted in browser storage.
+- The hosted About page does not connect to this local developer service.
 - Local runtime/config/state files are stored under user config/state directories (for example under `$XDG_CONFIG_HOME` / `$XDG_STATE_HOME` or `~/.config` / `~/.local/state`).
 
 ## Deployment

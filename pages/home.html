@@ -515,8 +515,26 @@ textarea { min-height: 130px; resize: vertical; }
             <div class="info-grid">
                 <article class="info-card glass-panel"><h3>DeveloperHCR Engine</h3><p class="muted">Search public web content and navigate the platform. Local search history is off by default.</p><a href="search.html" class="project-link">Launch Engine →</a></article>
                 <article class="info-card glass-panel"><h3>DeveloperHCR Labs</h3><p class="muted">Run browser-local utilities for development, creative work, and defensive security learning.</p><a href="tools.html" class="project-link">Explore tools →</a></article>
-                <article class="info-card glass-panel"><h3>Platform status</h3><p class="muted">Check site resources and connected services from this browser.</p><a href="status.html" class="project-link">View live checks →</a></article>
+                <article class="info-card glass-panel"><h3>Server status</h3><p class="muted">Check the configured production HCRAPP service health endpoint.</p><a href="status.html" class="project-link">View server status →</a></article>
             </div>
+        </div>
+    </section>
+
+    <section class="server-status-section" aria-labelledby="home-server-status-title">
+        <div class="container">
+            <section class="hcr-card hcr-server-panel" data-server-status aria-labelledby="home-server-status-title">
+                <div class="hcr-server-heading">
+                    <div>
+                        <h2 id="home-server-status-title">SERVER STATUS</h2>
+                        <p>Service: <strong data-service-name></strong></p>
+                    </div>
+                    <button class="hcr-icon-button hcr-refresh-button" type="button" data-service-refresh>Refresh Status</button>
+                </div>
+                <p class="hcr-server-state" data-service-state role="status" aria-live="polite">Checking…</p>
+                <p>Response: <span data-service-response>Waiting for status check.</span></p>
+                <p>Last checked: <time data-service-checked>Never</time></p>
+                <p class="hcr-server-error" data-service-error role="alert"></p>
+            </section>
         </div>
     </section>
 
@@ -606,5 +624,7 @@ textarea { min-height: 130px; resize: vertical; }
     <script src="../js/navigation.js"></script>
     <script src="../js/language.js"></script>
     <script src="../js/platform.js"></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/server-status.js"></script>
 </body>
 </html>

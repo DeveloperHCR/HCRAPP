@@ -114,7 +114,7 @@
 
   on("hashbtn", "click", async () => {
     if (!window.crypto?.subtle) {
-      text("hashout", "Web Crypto is unavailable. Use a secure browser context (HTTPS or localhost).");
+      text("hashout", "Web Crypto is unavailable. Use a secure browser context (HTTPS).");
       return;
     }
     try {

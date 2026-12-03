@@ -287,7 +287,7 @@
           <div class="row" style="margin:.5rem 0;">
             <a class="pill-btn" href="account.html">Manage local profile</a>
           </div>
-          <p class="notice">Administration requires the separately authenticated local service linked from About. This static page does not provide admin authentication or cloud AI.</p>
+          <p class="notice">The production admin service is not configured. This static page does not provide admin authentication or cloud AI.</p>
         </div>
       </div>
       <div class="divider"></div>
@@ -782,7 +782,7 @@
       { keys:['privacy','terms','legal'], answer: () => 'Privacy and Terms pages are available from the site navigation and settings all-pages list.', links:[['Privacy','privacy.html'],['Terms','terms.html']] },
       { keys:['doc','docs','documentation','guide'], answer: () => 'Documentation and project notes are on the Docs page and in the repository README.', links:[['Docs','documentation.html'],['README','https://github.com/DeveloperHCR/HCRAPP#readme']] },
       { keys:['gallery','logo','image','artwork'], answer: () => 'The Gallery page shows DeveloperHCR visual assets. The site logo uses the official DeveloperHCR logo image (from .backend/Main/data.png).', links:[['Gallery','gallery.html']] },
-      { keys:['login','sign up','signup','account','admin','password','chrome','google account'], answer: () => 'The Account page provides a convenience profile stored on this device; it is not authentication. Administration is available only through the authenticated local service linked from About.', links:[['Local profile','account.html'],['About and administration','about.html'],['Settings','settings.html']] },
+      { keys:['login','sign up','signup','account','admin','password','chrome','google account'], answer: () => 'The Account page provides a convenience profile stored on this device; it is not authentication. The production admin service is not configured.', links:[['Local profile','account.html'],['About','about.html'],['Settings','settings.html']] },
       { keys:['setting','settings','all pages','navigation','upper'], answer: () => 'Use Settings to customize theme, default mode, quick links, accent, and web results view. Settings and the top bar show all DeveloperHCR pages.', links:[['Open Settings','search.html'],['Home','home.html']] }
     ];
 
