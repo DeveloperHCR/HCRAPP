@@ -47,7 +47,7 @@
         setStatus('Local service detected. Enter admin password to open Local Setup.', false);
       }
     } else {
-      setStatus('Local service is not running on 127.0.0.1:3383. Start it with: python3 termux.py', true);
+      setStatus('The separate local admin service is not connected. Hosted administration is not configured.', true);
     }
   });
 
@@ -84,7 +84,7 @@
       else dialog.removeAttribute('open');
       form.reset();
     } catch (err) {
-      setStatus('Could not reach local service at 127.0.0.1:3383. Start it with: python3 termux.py', true);
+      setStatus('Could not connect to the separate local admin service. Hosted administration is not configured.', true);
     }
   });
 })();

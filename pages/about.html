@@ -624,9 +624,9 @@ textarea { min-height: 130px; resize: vertical; }
             <section class="panel glass-panel">
                 <h2 id="admin-access-title">Admin Access</h2>
                 <p class="muted"><strong>ADMIN AREA — AUTHORIZED ACCESS ONLY</strong></p>
-                <p class="muted">The public site cannot authenticate administrators. This form sends your password directly to the local service at <code>http://127.0.0.1:3383</code>; the service validates it and never stores it in this browser.</p>
+                <p class="muted">The public static site does not provide cloud administration. If the separately installed local service is configured, it validates your password server-side; this page does not store it.</p>
                 <button class="btn btn-secondary" id="open-admin" type="button">Open Admin</button>
-                <p class="muted admin-warning">Local administration is locked until you configure a server-side password. Run <code>python3 pages/notinwebsite/local.py --set-admin-password</code> in your local developer environment, then start the separate local service with <code>python3 termux.py</code>. No default password is shipped in this public site.</p>
+                <p class="muted admin-warning">ADMIN AREA — AUTHORIZED ACCESS ONLY. The hosted admin service and monthly access-code rotation are not configured. No default password is shipped with this site.</p>
             </section>
         </div>
     </section>
