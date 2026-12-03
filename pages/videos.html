@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#07131f">
+  <meta name="description" content="Browse the official DeveloperHCR YouTube channel.">
+  <link rel="manifest" href="../manifest.json">
+  <title>Videos | DeveloperHCR</title>
+  <style>
+    :root{color-scheme:dark;--bg:#07131f;--panel:#0c1a29;--text:#eef6ff;--muted:#a9bdce;--line:#294158;--accent:#67e8f9}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+    body.light-mode{color-scheme:light;--bg:#edf4fa;--panel:#fff;--text:#15283b;--muted:#52677d;--line:#cbd5e1;--accent:#075985}
+    a{color:var(--accent)}.wrap{width:min(1080px,calc(100% - 2rem));margin:auto;padding:1.5rem 0 5rem}
+    .card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:clamp(1rem,3vw,1.5rem);margin:1rem 0}
+    .categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:.75rem}
+    .category{display:block;border:1px solid var(--line);border-radius:12px;padding:1rem;background:var(--panel);text-decoration:none}
+    .category:hover{border-color:var(--accent)}.category strong,.category span{display:block}.category span,.muted{color:var(--muted)}
+    .button{display:inline-flex;justify-content:center;align-items:center;min-height:44px;border-radius:10px;padding:.65rem 1rem;background:var(--accent);color:#04151d;font-weight:700;text-decoration:none}
+    :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+    @media(max-width:520px){.wrap{width:calc(100% - 1rem);padding-top:.75rem}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <p><a href="home.html">← DeveloperHCR™</a></p>
+    <h1>DeveloperHCR Video Hub</h1>
+    <p class="muted">Official channel discovery. This static site has no configured YouTube Data API connection, so it does not display unverified video titles, thumbnails, or embeds.</p>
+
+    <section class="card" aria-labelledby="channel-heading">
+      <h2 id="channel-heading">Official DeveloperHCR channel</h2>
+      <p>Open the channel on YouTube to view current videos and playlists. YouTube’s privacy policy and account settings apply when you leave this site.</p>
+      <a class="button" href="https://www.youtube.com/@DeveloperHCR" target="_blank" rel="noopener noreferrer">Open official YouTube channel ↗</a>
+      <a href="https://www.youtube.com/@DeveloperHCR/videos" target="_blank" rel="noopener noreferrer">Browse channel videos</a>
+    </section>
+
+    <section aria-labelledby="categories-heading">
+      <h2 id="categories-heading">Browse by topic</h2>
+      <p class="muted">These links open YouTube search results for the topic. Results are supplied by YouTube and are not curated or verified by HCRAPP.</p>
+      <div class="categories">
+        <a class="category" href="https://www.youtube.com/@DeveloperHCR/search?query=tutorials" target="_blank" rel="noopener noreferrer"><strong>Tutorials</strong><span>Search the official channel</span></a>
+        <a class="category" href="https://www.youtube.com/@DeveloperHCR/search?query=projects" target="_blank" rel="noopener noreferrer"><strong>Projects</strong><span>Search the official channel</span></a>
+        <a class="category" href="https://www.youtube.com/@DeveloperHCR/search?query=AI" target="_blank" rel="noopener noreferrer"><strong>AI</strong><span>Search the official channel</span></a>
+        <a class="category" href="https://www.youtube.com/@DeveloperHCR/search?query=Android" target="_blank" rel="noopener noreferrer"><strong>Android</strong><span>Search the official channel</span></a>
+        <a class="category" href="https://www.youtube.com/@DeveloperHCR/search?query=Linux" target="_blank" rel="noopener noreferrer"><strong>Linux / Kali</strong><span>Search the official channel</span></a>
+        <a class="category" href="https://www.youtube.com/@DeveloperHCR/search?query=Termux" target="_blank" rel="noopener noreferrer"><strong>Termux</strong><span>Search the official channel</span></a>
+        <a class="category" href="https://www.youtube.com/@DeveloperHCR/search?query=developer+tools" target="_blank" rel="noopener noreferrer"><strong>Developer tools</strong><span>Search the official channel</span></a>
+      </div>
+    </section>
+
+    <p class="muted">Live video cards and privacy-enhanced embeds are unavailable until verified video IDs or an authorized server-side YouTube integration are configured.</p>
+  </main>
+  <script src="../js/platform.js"></script>
+</body>
+</html>

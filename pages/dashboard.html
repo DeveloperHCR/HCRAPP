@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#07131f">
+  <meta name="description" content="A local DeveloperHCR workspace for shortcuts, favorites, and this-tab activity.">
+  <link rel="manifest" href="../manifest.json">
+  <title>Dashboard | DeveloperHCR</title>
+  <style>
+    :root{color-scheme:dark;--bg:#07131f;--panel:#0c1a29;--text:#eef6ff;--muted:#a9bdce;--line:#294158;--accent:#67e8f9;--danger:#f87171}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+    body.light-mode{color-scheme:light;--bg:#edf4fa;--panel:#fff;--text:#15283b;--muted:#52677d;--line:#cbd5e1;--accent:#075985}
+    a{color:var(--accent)}button,select{font:inherit}button{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;background:var(--panel);color:var(--text);cursor:pointer}
+    button:hover{border-color:var(--accent)}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+    .wrap{width:min(1120px,calc(100% - 2rem));margin:auto;padding:1.5rem 0 5rem}.top{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+    .muted{color:var(--muted)}.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:.2rem .65rem;color:var(--muted);font-size:.85rem}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1rem;margin-top:1rem}
+    .card{min-width:0;border:1px solid var(--line);border-radius:16px;padding:1rem;background:var(--panel)}
+    .card h2{margin:.1rem 0 .6rem;font-size:1.15rem}.card p{color:var(--muted)}.links{display:flex;flex-wrap:wrap;gap:.55rem}
+    .links a,.recent-list a{display:inline-flex;align-items:center;min-height:42px;padding:.5rem .7rem;border:1px solid var(--line);border-radius:10px;text-decoration:none}
+    .recent-list{display:grid;gap:.5rem;padding:0;list-style:none}.recent-list li{display:flex;justify-content:space-between;gap:.7rem;align-items:center}
+    .favorite-list{display:grid;gap:.5rem;padding:0;list-style:none}.favorite-list li{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+    .favorite-list button{min-height:36px;color:var(--danger)}.status{min-height:1.5em}
+    @media(max-width:520px){.wrap{width:calc(100% - 1rem);padding-top:.75rem}.top{align-items:flex-start}.recent-list li{align-items:flex-start;flex-direction:column}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <div><p><a href="home.html">← DeveloperHCR™</a></p><h1>Your Dashboard</h1></div>
+      <span class="badge">LOCAL GUEST WORKSPACE</span>
+    </header>
+    <p class="muted">Favorites stay in this browser. Recent pages are kept only for this tab session. This workspace is not a cloud account and does not sync.</p>
+
+    <div class="grid">
+      <section class="card" aria-labelledby="quick-heading">
+        <h2 id="quick-heading">Quick actions</h2>
+        <nav class="links" aria-label="Dashboard quick actions">
+          <a href="search.html">Open Engine</a>
+          <a href="api.html">AI availability</a>
+          <a href="devx-billing.html">Open DevX Billing</a>
+          <a href="tools.html">Security &amp; System Tools</a>
+          <a href="projects.html">Projects</a>
+          <a href="downloads.html">Downloads</a>
+          <a href="settings.html">Settings</a>
+        </nav>
+      </section>
+
+      <section class="card" aria-labelledby="recent-heading">
+        <h2 id="recent-heading">Recently opened this session</h2>
+        <ul class="recent-list" id="recent-pages"></ul>
+        <p class="status muted" id="recent-empty" role="status">No recent pages in this tab yet.</p>
+        <button id="clear-recent" type="button">Clear recent pages</button>
+      </section>
+
+      <section class="card" aria-labelledby="favorites-heading">
+        <h2 id="favorites-heading">Favorite projects</h2>
+        <p class="muted">Choose from verified projects in this repository. Favorites are saved locally on this device.</p>
+        <label for="favorite-project">Add a project</label>
+        <div class="links">
+          <select id="favorite-project">
+            <option value="hcrapp">HCRAPP</option>
+            <option value="devx-os">DevX OS</option>
+            <option value="devx-billing">DevX Billing</option>
+            <option value="engine">DeveloperHCR Engine</option>
+          </select>
+          <button id="add-favorite" type="button">Add favorite</button>
+        </div>
+        <ul class="favorite-list" id="favorite-list"></ul>
+        <p class="status muted" id="favorite-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="card" aria-labelledby="services-heading">
+        <h2 id="services-heading">Service availability</h2>
+        <p>AI and hosted cloud accounts require a backend and are not configured on this static site.</p>
+        <p><a href="status.html">View current service checks</a></p>
+        <p><a href="about.html#admin-access-title">Admin access information</a></p>
+      </section>
+
+      <section class="card" aria-labelledby="pwa-heading">
+        <h2 id="pwa-heading">Install HCRAPP</h2>
+        <p id="install-status" class="status muted" role="status" aria-live="polite">Checking whether this browser supports installation…</p>
+        <button id="install-app" type="button" hidden>Install HCRAPP</button>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap">
+    <p><a href="videos.html">Video Hub</a> · <a href="documentation.html">Documentation</a> · <a href="status.html">Status</a> · <a href="about.html">About</a></p>
+  </footer>
+  <script src="../js/platform.js"></script>
+  <script>
+    (() => {
+      const recentKey = "hcr-recent-pages";
+      const favoriteKey = "hcr-favorite-projects";
+      const projects = {
+        hcrapp: { name: "HCRAPP", href: "projects.html#apps" },
+        "devx-os": { name: "DevX OS", href: "devx-os.html" },
+        "devx-billing": { name: "DevX Billing", href: "devx-billing.html" },
+        engine: { name: "DeveloperHCR Engine", href: "search.html" }
+      };
+      const readList = (key, allowlist) => {
+        try {
+          const value = JSON.parse(sessionStorage.getItem(key) || "[]");
+          return Array.isArray(value) ? value.filter((item) => allowlist(item)) : [];
+        } catch {
+          return [];
+        }
+      };
+      const renderRecent = () => {
+        const list = readList(recentKey, (item) => typeof item === "string" && /^[a-z0-9-]+\.html$/.test(item));
+        const output = document.getElementById("recent-pages");
+        const empty = document.getElementById("recent-empty");
+        output.replaceChildren();
+        list.forEach((file) => {
+          const item = document.createElement("li");
+          const link = document.createElement("a");
+          link.href = file;
+          link.textContent = file.replace(/\.html$/, "").replace(/-/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+          item.append(link);
+          output.append(item);
+        });
+        empty.hidden = list.length > 0;
+      };
+      const renderFavorites = () => {
+        const output = document.getElementById("favorite-list");
+        output.replaceChildren();
+        try {
+          const stored = JSON.parse(localStorage.getItem(favoriteKey) || "[]");
+          const favorites = Array.isArray(stored) ? [...new Set(stored.filter((id) => Object.hasOwn(projects, id)))].slice(0, 4) : [];
+          favorites.forEach((id) => {
+            const item = document.createElement("li");
+            const link = document.createElement("a");
+            link.href = projects[id].href;
+            link.textContent = projects[id].name;
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.textContent = "Remove";
+            remove.setAttribute("aria-label", `Remove ${projects[id].name} from favorites`);
+            remove.addEventListener("click", () => {
+              try {
+                localStorage.setItem(favoriteKey, JSON.stringify(favorites.filter((favorite) => favorite !== id)));
+                document.getElementById("favorite-status").textContent = `${projects[id].name} removed from favorites.`;
+                renderFavorites();
+              } catch {
+                document.getElementById("favorite-status").textContent = "Could not update favorites in this browser.";
+              }
+            });
+            item.append(link, remove);
+            output.append(item);
+          });
+          if (!favorites.length) document.getElementById("favorite-status").textContent = "No favorites yet.";
+        } catch {
+          document.getElementById("favorite-status").textContent = "Favorites are unavailable in this browser.";
+        }
+      };
+      document.getElementById("add-favorite").addEventListener("click", () => {
+        const id = document.getElementById("favorite-project").value;
+        try {
+          const stored = JSON.parse(localStorage.getItem(favoriteKey) || "[]");
+          const favorites = Array.isArray(stored) ? stored.filter((favorite) => Object.hasOwn(projects, favorite)) : [];
+          if (favorites.includes(id)) {
+            document.getElementById("favorite-status").textContent = "That project is already a favorite.";
+            return;
+          }
+          if (favorites.length >= 4) {
+            document.getElementById("favorite-status").textContent = "Remove a favorite before adding another (maximum 4).";
+            return;
+          }
+          localStorage.setItem(favoriteKey, JSON.stringify([...favorites, id]));
+          document.getElementById("favorite-status").textContent = `${projects[id].name} added to favorites.`;
+          renderFavorites();
+        } catch {
+          document.getElementById("favorite-status").textContent = "Could not save favorites in this browser.";
+        }
+      });
+      document.getElementById("clear-recent").addEventListener("click", () => {
+        try {
+          sessionStorage.removeItem(recentKey);
+          renderRecent();
+        } catch {
+          document.getElementById("recent-empty").textContent = "Could not clear recent pages in this browser.";
+        }
+      });
+      renderRecent();
+      renderFavorites();
+      const installButton = document.getElementById("install-app");
+      const installStatus = document.getElementById("install-status");
+      if (window.hcrInstallPrompt) {
+        installButton.hidden = false;
+        installStatus.textContent = "This browser can install the HCRAPP web app.";
+      } else {
+        installStatus.textContent = "Use your browser’s install or Add to Home Screen menu if offered. An install prompt is not available right now.";
+      }
+      installButton.addEventListener("click", async () => {
+        if (typeof window.hcrInstallPwa !== "function") {
+          installStatus.textContent = "The browser install prompt is unavailable. Use the browser menu to install when supported.";
+          return;
+        }
+        installButton.disabled = true;
+        installStatus.textContent = await window.hcrInstallPwa();
+        installButton.disabled = false;
+      });
+    })();
+  </script>
+</body>
+</html>

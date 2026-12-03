@@ -32,6 +32,13 @@
       <div class="field"><label for="theme">Theme</label><select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
       <div class="row"><label for="compact">Compact interface</label><input id="compact" type="checkbox"></div>
       <div class="row"><label for="animations">Animations</label><input id="animations" type="checkbox"></div>
+      <p class="muted">Turn off animations to enable reduced-motion behavior across the interface.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="language-heading">
+      <h2 id="language-heading">Language</h2>
+      <div class="field"><label for="language-select">Interface language</label><select id="language-select" class="language-select" aria-label="Select language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="hinglish">Hinglish</option></select></div>
+      <p class="muted">English and Hindi interface translations are provided where available. Some project names and technical terms remain in English.</p>
     </section>
 
     <section class="panel" aria-labelledby="privacy-heading">
@@ -39,7 +46,7 @@
       <div class="row"><label for="private">Private Session (on by default)</label><input id="private" type="checkbox"></div>
       <p class="muted">Private Session disables local search-history saving and clears existing Engine history. Search providers still receive and process requests sent to them.</p>
       <p class="muted">Clearing preferences does not remove saved DevX Billing invoices or data owned by other apps on this origin.</p>
-      <div class="actions"><button id="clearhistory" type="button">Clear search history</button><button id="cleardata" class="danger" type="button">Clear DeveloperHCR preferences</button></div>
+      <div class="actions"><button id="clearhistory" type="button">Clear search history</button><button id="clearcache" type="button">Clear cached app files</button><button id="cleardata" class="danger" type="button">Reset local application data</button></div>
       <p id="privacy-status" class="status muted" role="status" aria-live="polite"></p>
     </section>
 
@@ -62,6 +69,21 @@
       <a href="about.html">About and authorized admin access</a>
     </section>
 
+    <section class="panel" aria-labelledby="account-heading">
+      <h2 id="account-heading">Account</h2>
+      <p class="muted">CLOUD ACCOUNT LOGIN — NOT CONFIGURED. The Account page supports a local browser profile or guest mode only; it is not authentication and does not sync.</p>
+      <a href="account.html">Open local profile / guest options</a>
+    </section>
+
+    <section class="panel" aria-labelledby="application-heading">
+      <h2 id="application-heading">Application</h2>
+      <p>DeveloperHCR™ Platform 2026.12 · Static GitHub Pages app</p>
+      <p class="muted" id="storage-status" role="status">Browser storage estimate: Checking…</p>
+      <div class="actions"><button id="run-diagnostics" type="button">Run local diagnostics</button></div>
+      <p class="status muted" id="diagnostics-status" role="status" aria-live="polite"></p>
+      <p class="muted">Diagnostics inspect browser support and connectivity locally. No device report is sent.</p>
+    </section>
+
     <section class="panel" aria-labelledby="guide-heading">
       <h2 id="guide-heading">Guided onboarding</h2>
       <p class="muted">Restart the introduction to the platform navigation and tools.</p>
@@ -76,5 +98,6 @@
   </main>
   <script src="../js/platform.js"></script>
   <script src="../js/settings.js"></script>
+  <script src="../js/language.js"></script>
 </body>
 </html>

@@ -53,8 +53,8 @@
   };
   const preferenceKeys = new Set([
     "hcr-private-session", "hcr-compact", "hcr-animations", "hcr-guide-completed",
-    "developerhcr-theme", "developerhcr-style", "developerhcr-last-search",
-    "developerhcr-recent-searches", "developerhcr-extensions",
+    "developerhcr-theme", "developerhcr-style", "developerhcr-language", "developerhcr-last-search",
+    "developerhcr-recent-searches", "developerhcr-extensions", "hcr-favorite-projects",
   ]);
   const isPreferenceKey = (key) => key.startsWith("developerhcr-engine-") || preferenceKeys.has(key);
 
@@ -138,7 +138,25 @@
       : "Some search history could not be cleared from browser storage.";
   });
 
+  document.getElementById("clearcache").addEventListener("click", async () => {
+    if (!("caches" in window)) {
+      privacyStatus.textContent = "This browser does not support clearing the application cache.";
+      return;
+    }
+    try {
+      const keys = await caches.keys();
+      const appCaches = keys.filter((key) => key.startsWith("hcrapp-"));
+      await Promise.all(appCaches.map((key) => caches.delete(key)));
+      privacyStatus.textContent = appCaches.length
+        ? "DeveloperHCR cached app files were cleared. They will be downloaded again when online."
+        : "No DeveloperHCR app cache was found.";
+    } catch {
+      privacyStatus.textContent = "Could not clear the DeveloperHCR app cache in this browser.";
+    }
+  });
+
   document.getElementById("cleardata").addEventListener("click", () => {
+    if (!window.confirm("Reset DeveloperHCR preferences, favorites, and temporary session history on this device? Billing invoices are kept. This cannot be undone.")) return;
     let cleared = true;
     try {
       for (const key of Object.keys(localStorage)) {
@@ -152,6 +170,8 @@
           document.cookie = `${name}=;max-age=0;path=/;SameSite=Lax`;
         }
       });
+      sessionStorage.removeItem("hcr-recent-pages");
+      sessionStorage.removeItem("hcr-local-service-last-success");
       if (document.cookie.split("; ").some((cookie) => isPreferenceKey(cookie.split("=")[0]))) {
         cleared = false;
       }
@@ -167,7 +187,7 @@
     animationStyle.remove();
     setTheme("system");
     privacyStatus.textContent = cleared && privateSaved
-      ? "DeveloperHCR preferences, profiles, and search history were cleared. Saved invoice records were kept; Private Session remains on."
+      ? "DeveloperHCR preferences, favorites, and temporary history were cleared. Billing records were kept; Private Session remains on."
       : "Some browser data could not be cleared or the Private Session preference could not be saved.";
   });
 
@@ -182,5 +202,24 @@
     } else {
       privacyStatus.textContent = "The platform guide is unavailable on this page.";
     }
+  });
+
+  const storageStatus = document.getElementById("storage-status");
+  if (navigator.storage?.estimate) {
+    navigator.storage.estimate().then((estimate) => {
+      const usage = Number.isFinite(estimate.usage) ? `${(estimate.usage / 1024 / 1024).toFixed(1)} MB used` : "usage unavailable";
+      const quota = Number.isFinite(estimate.quota) ? `${(estimate.quota / 1024 / 1024).toFixed(0)} MB estimated quota` : "quota unavailable";
+      storageStatus.textContent = `Browser storage estimate: ${usage} · ${quota}. Estimate covers this origin, not only DeveloperHCR.`;
+    }).catch(() => {
+      storageStatus.textContent = "Browser storage estimate is unavailable.";
+    });
+  } else {
+    storageStatus.textContent = "This browser does not report a storage estimate.";
+  }
+  document.getElementById("run-diagnostics").addEventListener("click", () => {
+    const serviceWorker = "serviceWorker" in navigator ? "supported" : "not supported";
+    const secureContext = window.isSecureContext ? "secure context" : "not a secure context";
+    const result = `Network: ${navigator.onLine ? "online" : "offline"} · Service worker: ${serviceWorker} · Web Crypto: ${window.crypto?.subtle ? "available" : "unavailable"} · Context: ${secureContext}`;
+    document.getElementById("diagnostics-status").textContent = result;
   });
 })();

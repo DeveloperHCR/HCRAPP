@@ -281,8 +281,11 @@ const SITE_STYLE_PRESETS = {
 function getSavedSiteStyle() {
   try {
     const style = localStorage.getItem('developerhcr-style');
+    const theme = localStorage.getItem('developerhcr-theme') || 'system';
+    if (theme === 'system') {
+      return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'cyan-dark';
+    }
     if (style && SITE_STYLE_PRESETS[style]) return style;
-    const theme = localStorage.getItem('developerhcr-theme') || 'dark';
     return theme === 'light' ? 'light' : 'cyan-dark';
   } catch (error) {
     return 'cyan-dark';
@@ -311,6 +314,25 @@ function applySiteStyle(styleName, persist) {
 }
 
 let savedStyle = applySiteStyle(getSavedSiteStyle(), false);
+window.developerHCRApplySiteTheme = (theme) => {
+  const style = theme === 'system' ? getSavedSiteStyle() : theme === 'light' ? 'light' : 'cyan-dark';
+  savedStyle = applySiteStyle(style, false);
+};
+const siteThemePreference = window.matchMedia('(prefers-color-scheme: light)');
+const updateSystemSiteTheme = () => {
+  try {
+    if ((localStorage.getItem('developerhcr-theme') || 'system') === 'system') {
+      savedStyle = applySiteStyle(getSavedSiteStyle(), false);
+    }
+  } catch (error) {
+    console.error('Unable to apply the system color theme.', error);
+  }
+};
+if (typeof siteThemePreference.addEventListener === 'function') {
+  siteThemePreference.addEventListener('change', updateSystemSiteTheme);
+} else {
+  siteThemePreference.addListener(updateSystemSiteTheme);
+}
 
 if (themeToggle) {
   themeToggle.setAttribute('aria-pressed', String(document.body.classList.contains('light-mode')));

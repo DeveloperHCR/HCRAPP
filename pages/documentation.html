@@ -351,10 +351,54 @@ textarea { min-height: 130px; resize: vertical; }
 
     <main class="page-content">
         <div class="container">
+            <section class="panel docs-search-panel" aria-labelledby="docs-search-heading">
+                <h2 id="docs-search-heading">Search documentation</h2>
+                <label for="docs-search">Search headings and help text</label>
+                <input id="docs-search" type="search" autocomplete="off" placeholder="Try billing, privacy, security, settings…">
+                <p id="docs-search-status" class="muted" role="status" aria-live="polite"></p>
+            </section>
+
             <div class="panel">
                 <h2>Getting started</h2>
-                <p class="page-copy">The <strong>DeveloperHCR Engine</strong> is the main entry point for search and quick access to site pages. Web search is unlimited with Google as the default source, and results open in a full-screen view on the site. If an embedded source is blocked, use <strong>Open source</strong> or switch to another source tab.</p>
+                <p class="page-copy">Start from Home, then use the Engine, Projects, Tools, Downloads, or Dashboard from the navigation or command palette (Ctrl+K / Cmd+K). Recent pages are kept for the current browser tab only; favorites are saved locally.</p>
                 <a class="btn btn-primary" href="search.html">Open Engine →</a>
+            </div>
+
+            <div class="panel">
+                <h2>AI availability</h2>
+                <p class="page-copy">The static GitHub Pages site has no configured AI provider or secure server-side proxy. Do not enter an API key in the browser. The Engine's external web search is not an AI chat service.</p>
+                <a class="project-link" href="api.html">AI &amp; API information →</a>
+            </div>
+
+            <div class="panel">
+                <h2>Security Lab and System Tools</h2>
+                <p class="page-copy">Tools run locally in the browser unless a tool explicitly says it sends a request after your action. External header checks may be blocked by browser CORS rules; no restrictions are bypassed. Use diagnostics only on systems you own or are authorized to test.</p>
+                <a class="project-link" href="tools.html">Open Security Lab and tools →</a>
+            </div>
+
+            <div class="panel">
+                <h2>DevX Billing</h2>
+                <p class="page-copy">The official standalone app and the HCRAPP invoice workspace are separate applications with separate records. The HCRAPP workspace stores invoices in this browser on this device; data is not encrypted or cloud-synced. Export a backup before clearing site data or changing devices.</p>
+                <div class="update-links"><a href="https://developerhcr.github.io/DevX_Billing/" target="_blank" rel="noopener noreferrer">Open official DevX Billing ↗</a><a href="devx-billing.html">Open HCRAPP local workspace</a></div>
+            </div>
+
+            <div class="panel">
+                <h2>Settings and privacy</h2>
+                <p class="page-copy">Theme, language, reduced-motion, Private Session, and local history controls are browser preferences. External search providers may receive searches submitted to them. Clearing HCRAPP preferences does not delete Billing records.</p>
+                <a class="project-link" href="settings.html">Open Settings →</a>
+            </div>
+
+            <div class="panel">
+                <h2>Admin and accounts</h2>
+                <p class="page-copy">Cloud account login and hosted administration are not configured. The Account page can create a local convenience profile but does not authenticate a user or sync data. The optional local admin service uses server-side authentication only when separately configured.</p>
+                <a class="project-link" href="account.html">Local profile and guest options →</a>
+                <a class="project-link" href="about.html#admin-access-title">Admin access information →</a>
+            </div>
+
+            <div class="panel">
+                <h2>Offline support and status</h2>
+                <p class="page-copy">The service worker caches selected static pages and assets. Cached pages do not prove that a live service is available. AI and local service status are reported as unavailable/not connected until a real health check succeeds.</p>
+                <a class="project-link" href="status.html">View service status →</a>
             </div>
 
             <div class="panel">
@@ -415,5 +459,25 @@ textarea { min-height: 130px; resize: vertical; }
     <script src="../js/main.js?v=20261121-mobile"></script>
     <script src="../js/navigation.js"></script>
     <script src="../js/language.js"></script>
+    <script>
+      (() => {
+        const search = document.getElementById("docs-search");
+        const status = document.getElementById("docs-search-status");
+        const sections = [...document.querySelectorAll(".page-content .panel:not(.docs-search-panel), .page-content .project-card")];
+        search.addEventListener("input", () => {
+          const query = search.value.trim().toLocaleLowerCase();
+          let visible = 0;
+          sections.forEach((section) => {
+            const matches = !query || section.textContent.toLocaleLowerCase().includes(query);
+            section.hidden = !matches;
+            if (matches) visible += 1;
+          });
+          status.textContent = query
+            ? `${visible} documentation section${visible === 1 ? "" : "s"} found.`
+            : `${sections.length} documentation sections available.`;
+        });
+        status.textContent = `${sections.length} documentation sections available.`;
+      })();
+    </script>
 </body>
 </html>

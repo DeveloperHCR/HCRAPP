@@ -30,23 +30,25 @@ The site is a static HTML and JavaScript project served by GitHub Pages. The roo
 | Page | What it contains |
 | --- | --- |
 | Home | DeveloperHCR platform dashboard, featured projects, engine/tools/download/documentation links, and a real local-service health check |
-| Engine | External web search with Private Session and no local history by default; local answer snippets are not a cloud AI service |
+| Engine | External web search with Private Session and no local history by default; local answer snippets are not a hosted AI service. Ctrl/Cmd+K opens the allowlisted navigation command palette. |
+| Dashboard | Browser-local guest workspace with favorites, this-tab recent pages, quick actions, and actual service-check results; no cloud sync |
+| Videos | Official DeveloperHCR YouTube channel and topic searches. Verified video IDs/API data are not currently configured, so no fabricated video cards are shown. |
 | Projects | HCRAPP, DevX OS, DevX Billing, and Engine project details, release links, and demos |
 | Tools | Browser-local creative, system, and defensive security utilities, including local JSON, URL, hash, and regex tools |
 | Gallery | Filterable published artwork with an accessible image viewer; project screenshots appear when supplied |
 | DevX Billing | Local invoice workspace with browser-only saving, export/import, print, and fullscreen support |
 | Contact | Email, public location, Google Map, and a message form that opens a prefilled email in the visitor's email app |
 | Downloads | Direct links to official release assets with version/platform information; no client-side password gate |
-| Settings, Status, Changelog, About, Services, AI & API, Documentation, Gallery | Local preferences, in-browser resource checks, release notes, and company/project information |
+| Settings, Status, Changelog, About, Services, AI & API, Documentation, Gallery | Local preferences and diagnostics, in-browser resource checks, release notes, and company/project information |
 | Privacy, Terms | Website privacy and usage information |
 
-The site supports English, Hindi, and Hinglish. Navigation, language selection, page-view badge display, and copyright year use lightweight JavaScript.
+The interface offers English, Hindi, and Hinglish options; translation coverage varies by page. Navigation, language selection, page-view badge display, and copyright year use lightweight JavaScript. A one-time ten-step guide is available from the home page and can be restarted from Settings.
 
 Tools process input in the browser by default. The header checker sends a browser `HEAD` request only after the user enters a URL, and QR generation sends its text to the named external QR service only after explicit opt-in. Browser CORS and network policies are not bypassed.
 
 The contact form uses a `mail to:` link to open the visitor's configured email app with the message addressed to `developerhcr@gmail.com`. The visitor must review and send the email; the website itself does not transmit or store form submissions.
 
-The About page links to an optional, separate localhost management service. GitHub Pages cannot control a user's computer. The local service now fails closed until an administrator configures a server-side password; the password is hashed locally and is never placed in the website or browser storage.
+The About page links to an optional, separate localhost management service. GitHub Pages cannot control a user's computer. The local service now fails closed until an administrator configures a server-side password; the password is hashed locally and is never placed in the website or browser storage. Hosted admin, monthly access codes, cloud accounts, and cloud AI are not configured.
 
 Private Session is enabled by default and prevents the Engine from saving search queries locally. Search requests still go to the selected external provider, which may process them. The Account page is a convenience profile only, not a login or authentication system. Local preferences may be stored in browser storage; passwords and API secrets are not.
 

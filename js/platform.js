@@ -78,7 +78,8 @@
       ['Downloads', 'downloads.html'],
       ['Gallery', 'gallery.html'],
       ['Documentation', 'documentation.html'],
-      ['Dashboard', 'home.html'],
+      ['Dashboard', 'dashboard.html'],
+      ['Videos', 'videos.html'],
       ['About', 'about.html'],
       ['Tools', 'tools.html'],
       ['Settings', 'settings.html'],
@@ -101,6 +102,126 @@
       desktopNav.append(item);
     });
   }
+
+  const recentKey = 'hcr-recent-pages';
+  const recentPages = new Set([
+    'home.html', 'dashboard.html', 'search.html', 'projects.html', 'downloads.html',
+    'gallery.html', 'documentation.html', 'tools.html', 'devx-billing.html', 'videos.html',
+    'settings.html', 'status.html', 'about.html', 'api.html'
+  ]);
+  if (recentPages.has(currentFile)) {
+    try {
+      const previous = JSON.parse(sessionStorage.getItem(recentKey) || '[]');
+      const valid = Array.isArray(previous) ? previous.filter((file) => recentPages.has(file)) : [];
+      sessionStorage.setItem(recentKey, JSON.stringify([currentFile, ...valid.filter((file) => file !== currentFile)].slice(0, 8)));
+    } catch {
+      // Recent pages are optional and remain limited to the current tab.
+    }
+  }
+
+  const commandActions = [
+    { label: 'Home', file: 'home.html', aliases: ['home', 'start', 'main page', 'home kholo'] },
+    { label: 'DeveloperHCR Engine', file: 'search.html', aliases: ['engine', 'search', 'engine kholo'] },
+    { label: 'Projects', file: 'projects.html', aliases: ['projects', 'apps', 'project kholo'] },
+    { label: 'Downloads', file: 'downloads.html', aliases: ['downloads', 'download'] },
+    { label: 'Security Lab and System Tools', file: 'tools.html', aliases: ['tools', 'security lab', 'system tools', 'creative lab'] },
+    { label: 'DevX Billing', file: 'devx-billing.html', aliases: ['billing', 'devx billing', 'invoice'] },
+    { label: 'Documentation', file: 'documentation.html', aliases: ['documentation', 'docs', 'help', 'guide'] },
+    { label: 'Videos', file: 'videos.html', aliases: ['videos', 'youtube', 'video hub'] },
+    { label: 'Dashboard', file: 'dashboard.html', aliases: ['dashboard', 'workspace'] },
+    { label: 'Settings', file: 'settings.html', aliases: ['settings', 'preferences'] },
+    { label: 'About and Admin information', file: 'about.html', aliases: ['about', 'admin'] },
+    { label: 'Service Status', file: 'status.html', aliases: ['status', 'server status'] },
+    { label: 'AI availability', file: 'api.html', aliases: ['ai', 'ai settings', 'api'] },
+    { label: 'Use system theme', theme: 'system', aliases: ['system theme', 'system mode'] },
+    { label: 'Use dark theme', theme: 'dark', aliases: ['dark theme', 'dark mode'] },
+    { label: 'Use light theme', theme: 'light', aliases: ['light theme', 'light mode'] }
+  ];
+  const palette = document.createElement('dialog');
+  palette.className = 'hcr-command-palette';
+  palette.setAttribute('aria-labelledby', 'hcr-command-title');
+  palette.innerHTML = `
+    <form method="dialog" class="hcr-command-head">
+      <label id="hcr-command-title" for="hcr-command-query">Search pages and actions</label>
+      <button type="submit" class="hcr-icon-button" aria-label="Close command palette">×</button>
+    </form>
+    <input id="hcr-command-query" type="search" autocomplete="off" placeholder="Type a page or action…">
+    <ul class="hcr-command-results" id="hcr-command-results" aria-label="Available pages and actions"></ul>
+    <p class="hcr-command-hint">Ctrl+K / ⌘K to open · Escape to close</p>`;
+  document.body.append(palette);
+  const paletteInput = palette.querySelector('#hcr-command-query');
+  const paletteResults = palette.querySelector('#hcr-command-results');
+  let paletteOpener = null;
+  const normalizeCommand = (value) => value.toLocaleLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^(open|go to|show|launch)\s+/u, '')
+    .replace(/\s+(kholo|khol do)$/u, '');
+  const renderCommandResults = () => {
+    const query = normalizeCommand(paletteInput.value);
+    const matches = commandActions.filter((action) => {
+      if (!query) return true;
+      return normalizeCommand(action.label).includes(query) ||
+        action.aliases.some((alias) => normalizeCommand(alias).includes(query) || query.includes(normalizeCommand(alias)));
+    });
+    paletteResults.replaceChildren();
+    matches.forEach((action, index) => {
+      const item = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = action.label;
+      button.addEventListener('click', () => {
+        palette.close();
+        if (action.file) window.location.href = page(action.file);
+        else if (typeof window.developerHCRSetTheme === 'function') window.developerHCRSetTheme(action.theme);
+      });
+      if (index === 0) button.dataset.firstResult = 'true';
+      item.append(button);
+      paletteResults.append(item);
+    });
+    if (!matches.length) {
+      const empty = document.createElement('li');
+      empty.className = 'hcr-command-empty';
+      empty.textContent = 'No matching pages or allowlisted actions.';
+      paletteResults.append(empty);
+    }
+  };
+  palette.addEventListener('close', () => {
+    if (paletteOpener instanceof HTMLElement) paletteOpener.focus();
+  });
+  palette.addEventListener('click', (event) => {
+    if (event.target === palette) palette.close();
+  });
+  paletteInput.addEventListener('input', renderCommandResults);
+  paletteInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      paletteResults.querySelector('button')?.click();
+    }
+  });
+  const openPalette = (opener) => {
+    if (palette.open) return;
+    paletteOpener = opener instanceof HTMLElement ? opener : document.activeElement;
+    renderCommandResults();
+    palette.showModal();
+    paletteInput.value = '';
+    renderCommandResults();
+    paletteInput.focus();
+  };
+  document.addEventListener('keydown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      openPalette(document.activeElement);
+    }
+  });
+  const paletteTrigger = document.createElement('button');
+  paletteTrigger.type = 'button';
+  paletteTrigger.className = 'hcr-palette-trigger';
+  paletteTrigger.textContent = '⌕ Search · Ctrl K';
+  paletteTrigger.setAttribute('aria-label', 'Open page and action search');
+  paletteTrigger.addEventListener('click', () => openPalette(paletteTrigger));
+  document.body.append(paletteTrigger);
 
   const offline = document.createElement('div');
   offline.className = 'hcr-offline';
@@ -181,19 +302,31 @@
     const choice = ['light', 'dark', 'system'].includes(theme) ? theme : 'system';
     storage.set(themeKey, choice);
     applyTheme(choice);
+    if (typeof window.developerHCRApplySiteTheme === 'function') {
+      window.developerHCRApplySiteTheme(choice);
+    }
   };
-  systemTheme.addEventListener('change', () => {
+  const updateSystemTheme = () => {
     if ((storage.get(themeKey) || 'system') === 'system') applyTheme('system');
-  });
+  };
+  if (typeof systemTheme.addEventListener === 'function') {
+    systemTheme.addEventListener('change', updateSystemTheme);
+  } else {
+    systemTheme.addListener(updateSystemTheme);
+  }
 
   const guideKey = 'hcr-guide-completed';
   const guideSteps = [
-    { selector: 'a[href$="search.html"]', text: 'This is DeveloperHCR Engine: search and navigate the platform.' },
-    { selector: 'a[href$="projects.html"]', text: 'Explore projects and apps from the project catalog.' },
-    { selector: 'a[href$="downloads.html"]', text: 'Open Downloads for releases and their published details.' },
-    { selector: 'a[href$="tools.html"]', text: 'Use Tools for browser-local developer, creative, and defensive utilities.' },
-    { selector: 'a[href$="about.html"]', text: 'About contains platform information and a link to the authenticated local admin service.' },
-    { selector: '.brand-logo a, [data-hcr-brand]', text: 'Select the DeveloperHCR logo to open the platform information panel.' }
+    { selector: '.brand-logo a, [data-hcr-brand]', text: 'DeveloperHCR™ is the platform brand. Select its logo to open platform information.' },
+    { selector: '.main-nav a[href$="home.html"], .hcr-mobile-nav a[href$="home.html"]', text: 'Home introduces the platform and featured projects.' },
+    { selector: '.main-nav a[href$="search.html"], .hcr-mobile-nav a[href$="search.html"]', text: 'Engine provides web search and internal navigation. External providers may receive submitted searches.' },
+    { selector: '.main-nav a[href$="api.html"], a[href$="api.html"]', text: 'AI information explains current availability. No secure AI backend is configured on this static site.' },
+    { selector: '.main-nav a[href$="projects.html"], .hcr-mobile-nav a[href$="projects.html"]', text: 'Projects lists verified DeveloperHCR work and published source links.' },
+    { selector: '.main-nav a[href$="downloads.html"], a[href$="downloads.html"]', text: 'Downloads links to releases that actually exist; unavailable files are not advertised.' },
+    { selector: '.main-nav a[href$="tools.html"], .hcr-mobile-nav a[href$="tools.html"]', text: 'Tools contains browser-local creative, system, and defensive utilities.' },
+    { selector: 'a[href$="devx-billing.html"], a[href*="DevX_Billing"]', text: 'DevX Billing opens the available billing app. Browser-local invoice data is not cloud-synced.' },
+    { selector: '.main-nav a[href$="dashboard.html"], a[href$="dashboard.html"]', text: 'Dashboard provides a local guest workspace, favorites, and this-tab recent pages.' },
+    { selector: '.main-nav a[href$="settings.html"], a[href$="settings.html"]', text: 'Settings manages local preferences, privacy controls, and the guide restart.' }
   ];
   let guide = null;
   let guideStep = 0;
@@ -282,13 +415,13 @@
     renderGuideStep();
     guide.querySelector('[data-guide-next]').focus();
   };
-  if (!storage.get(guideKey) && currentFile !== 'index.html') startGuide();
+  if (!storage.get(guideKey) && currentFile === 'home.html') startGuide();
   window.hcrRestartGuide = () => {
     storage.remove(guideKey);
     startGuide();
   };
 
-  if (currentFile === 'home.html') {
+  if (currentFile === 'home.html' || currentFile === 'dashboard.html') {
     const panel = document.createElement('section');
     panel.className = 'hcr-card hcr-server-panel';
     panel.innerHTML = `
@@ -354,8 +487,52 @@
   }
 
   if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
-    navigator.serviceWorker.register(assetUrl('../sw.js').href).catch(() => {
-      console.warn('Offline support could not be enabled for this session.');
+    let updateNotice = null;
+    const showUpdateNotice = (registration) => {
+      if (!registration.waiting || !navigator.serviceWorker.controller || updateNotice) return;
+      updateNotice = document.createElement('aside');
+      updateNotice.className = 'hcr-update-notice';
+      updateNotice.setAttribute('role', 'status');
+      const message = document.createElement('span');
+      message.textContent = 'A HCRAPP update is ready.';
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = 'Reload to update';
+      button.addEventListener('click', () => registration.waiting.postMessage({ type: 'SKIP_WAITING' }));
+      updateNotice.append(message, button);
+      document.body.append(updateNotice);
+    };
+    navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), { once: true });
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      window.hcrInstallPrompt = event;
+      const installStatus = document.getElementById('install-status');
+      const installButton = document.getElementById('install-app');
+      if (installStatus) installStatus.textContent = 'This browser can install the HCRAPP web app.';
+      if (installButton) installButton.hidden = false;
     });
+    navigator.serviceWorker.register(assetUrl('../sw.js').href)
+      .then((registration) => {
+        showUpdateNotice(registration);
+        registration.addEventListener('updatefound', () => {
+          const worker = registration.installing;
+          if (!worker) return;
+          worker.addEventListener('statechange', () => {
+            if (worker.state === 'installed') showUpdateNotice(registration);
+          });
+        });
+      })
+      .catch(() => {
+        const installStatus = document.getElementById('install-status');
+        if (installStatus) installStatus.textContent = 'Offline support could not be enabled in this session.';
+      });
+    window.hcrInstallPwa = async () => {
+      const promptEvent = window.hcrInstallPrompt;
+      if (!promptEvent) return 'Install prompt unavailable. Use the browser menu to install when supported.';
+      promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      window.hcrInstallPrompt = null;
+      return choice.outcome === 'accepted' ? 'HCRAPP installation accepted.' : 'Installation dismissed.';
+    };
   }
 })();

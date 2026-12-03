@@ -2,6 +2,7 @@ const CACHE = 'hcrapp-v3';
 const CORE = [
   './',
   './pages/home.html',
+  './pages/dashboard.html',
   './pages/search.html',
   './pages/tools.html',
   './pages/settings.html',
@@ -9,6 +10,7 @@ const CORE = [
   './pages/downloads.html',
   './pages/about.html',
   './pages/status.html',
+  './pages/videos.html',
   './pages/devx-billing.html',
   './manifest.json',
   './assets/css/platform.css',
@@ -27,6 +29,9 @@ const CORE = [
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)));
   event.waitUntil(self.skipWaiting());
+});
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(
