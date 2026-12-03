@@ -9,7 +9,7 @@ const appDetails = {
   files: { title: 'File Manager', icon: '📁' },
   notes: { title: 'Notes', icon: '📝' },
   settings: { title: 'Settings', icon: '⚙️' },
-  admin: { title: 'Admin Panel', icon: '🛡️' },
+  overview: { title: 'System Overview (sample)', icon: '📊' },
   calculator: { title: 'Calculator', icon: '🧮' },
   calendar: { title: 'Calendar', icon: '📅' },
   browser: { title: 'Browser (demo)', icon: '🌐' },
@@ -18,7 +18,6 @@ const appDetails = {
   about: { title: 'About DevX OS', icon: 'ℹ️' }
 };
 let topWindow = 1;
-let demoUserCounter = 3;
 const openWindows = new Map();
 
 function calculate(expression) {
@@ -222,41 +221,6 @@ desktop.addEventListener('click', (event) => {
       }
     } else display.value += key === '×' ? '*' : key === '÷' ? '/' : key;
     if (key !== '=') message.textContent = '';
-    return;
-  }
-  const adminAction = event.target.closest('[data-admin-action]');
-  if (adminAction && adminAction.closest('.window[data-app="admin"]')) {
-    const dashboard = adminAction.closest('.admin-dashboard');
-    const userTable = dashboard.querySelector('[data-admin-users]');
-    const message = dashboard.querySelector('[data-admin-status]');
-    if (adminAction.dataset.adminAction === 'refresh') {
-      message.textContent = `Sample dashboard refreshed at ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`;
-    } else if (adminAction.dataset.adminAction === 'add-user') {
-      demoUserCounter += 1;
-      const userNumber = demoUserCounter;
-      const row = userTable.insertRow();
-      const name = `Demo User ${userNumber}`;
-      const nameCell = row.insertCell();
-      nameCell.textContent = name;
-      row.insertCell().textContent = 'Viewer';
-      const statusCell = row.insertCell();
-      statusCell.className = 'status-good';
-      statusCell.textContent = 'Active';
-      const actionCell = row.insertCell();
-      const removeButton = document.createElement('button');
-      removeButton.type = 'button';
-      removeButton.dataset.adminAction = 'remove-user';
-      removeButton.setAttribute('aria-label', `Remove ${name}`);
-      removeButton.textContent = 'Remove';
-      actionCell.append(removeButton);
-      dashboard.querySelector('[data-user-count]').textContent = String(userTable.rows.length);
-      message.textContent = `${name} added to this demo.`;
-    } else if (adminAction.dataset.adminAction === 'remove-user') {
-      const name = adminAction.closest('tr').cells[0].textContent;
-      adminAction.closest('tr').remove();
-      dashboard.querySelector('[data-user-count]').textContent = String(userTable.rows.length);
-      message.textContent = `${name} removed from this demo.`;
-    }
     return;
   }
   const windowElement = event.target.closest('.window');

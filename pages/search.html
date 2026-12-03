@@ -102,6 +102,9 @@
     .field input,.field select{width:100%;padding:.7rem .8rem;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text)}
     .row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
     .notice{font-size:.88rem;color:var(--muted);margin:.4rem 0 0}
+    .private-session-control{display:grid;justify-items:center;gap:.35rem;margin-top:.85rem;color:var(--muted);font-size:.82rem;text-align:center}
+    .private-session-control label{display:flex;align-items:center;gap:.5rem;color:var(--text);font-weight:700}
+    .private-session-control input{width:auto;margin:0;accent-color:var(--accent)}
     .danger{color:var(--danger)} .success{color:var(--success)} .warn{color:var(--warn)}
     dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0;padding:0;background:var(--bg);color:var(--text);box-shadow:none}
     dialog::backdrop{background:rgba(2,8,12,.7);backdrop-filter:blur(4px)}
@@ -141,6 +144,7 @@
     footer{margin-top:2rem;text-align:center;color:var(--muted);font-size:.85rem} footer a{color:var(--accent)}
     @media (max-width:760px){.search-form{flex-direction:column}.search-form button[type="submit"]{min-height:48px}.topbar-inner{justify-content:flex-start}.embed-wrap iframe{height:420px}}
   </style>
+  <link rel="manifest" href="../manifest.json">
 </head>
 <body>
   <header class="topbar">
@@ -222,6 +226,10 @@
           <div id="ai-result" class="ai-result hidden" aria-live="polite"></div>
         </div>
         <div class="row" style="justify-content:center;margin-top:.9rem"><a class="pill-btn" id="engine-guide-btn" href="documentation.html">Guide →</a></div>
+        <div class="private-session-control">
+          <label><input id="private-session-toggle" type="checkbox" checked> Private Session</label>
+          <span>Search history is not saved locally by default. External providers may receive searches you submit.</span>
+        </div>
       </div>
 
       <div class="quick-links" id="quick-links" aria-label="All pages and shortcuts">
@@ -263,32 +271,27 @@
       <p class="muted">Welcome. Sign in to continue (local device only, no cloud). Session and preferences can be saved in browser storage and cookies on this device.</p>
       <div class="grid-2">
         <form id="dialog-login-form" autocomplete="off">
-          <h3>Sign in</h3>
-          <div class="field"><label for="dialog-login-user">Username</label><input id="dialog-login-user" placeholder="DeveloperHCR or username" autocomplete="username"></div>
-          <div class="field"><label for="dialog-login-pass">Password</label><input id="dialog-login-pass" type="password" autocomplete="current-password"></div>
+          <h3>Open local profile</h3>
+          <div class="field"><label for="dialog-login-user">Profile handle</label><input id="dialog-login-user" placeholder="Your local profile handle" autocomplete="off"></div>
           <div class="row">
-            <button class="pill-btn primary" type="submit">Sign in</button>
-            <button class="pill-btn" id="dialog-admin-login" type="button">Admin login</button>
+            <button class="pill-btn primary" type="submit">Open local profile</button>
           </div>
           <p id="dialog-login-msg" class="notice" aria-live="polite"></p>
         </form>
         <div>
-          <h3>Continue with (real-style, local, no cloud)</h3>
-          <p class="notice">These options create/use a local profile on this device only. No real Google/cloud authentication.</p>
-          <div class="row" style="margin:.5rem 0;">
-            <button class="pill-btn" id="dialog-google-login" type="button">Continue with Google (local)</button>
-          </div>
+          <h3>Local profile</h3>
+          <p class="notice">A profile is a convenience label stored on this device only. It is not an account or authentication.</p>
           <div class="row" style="margin:.5rem 0;">
             <button class="pill-btn" id="dialog-guest-login" type="button">Continue as Guest</button>
           </div>
           <div class="row" style="margin:.5rem 0;">
-            <button class="pill-btn" id="dialog-create-account" type="button">Create local account</button>
+            <a class="pill-btn" href="account.html">Manage local profile</a>
           </div>
-          <p class="notice">Admin: <strong>DeveloperHCR</strong> / <strong>111999***</strong> (unlimited AI).</p>
+          <p class="notice">Administration requires the separately authenticated local service linked from About. This static page does not provide admin authentication or cloud AI.</p>
         </div>
       </div>
       <div class="divider"></div>
-      <p class="notice"><strong>Cookies &amp; local storage:</strong> this site can store login/session, settings, profile picture, and extension preferences in localStorage and cookies on your device (no cloud). You can clear them in Settings.</p>
+      <p class="notice"><strong>Local storage:</strong> this site stores non-sensitive preferences and profile labels on this device. Search history is disabled by default; external search providers may receive searches you submit.</p>
     </div>
   </dialog>
 
@@ -355,9 +358,7 @@
   (function () {
     const AI_LIMIT = 12;
     const AI_COOLDOWN_MS = 2 * 60 * 1000;
-    const ADMIN_USER = 'developerhcr';
-    const ADMIN_PASS = '111999***';
-    const K = { theme:'developerhcr-engine-theme', settings:'developerhcr-engine-settings', users:'developerhcr-engine-users', session:'developerhcr-engine-session', aiUsed:'developerhcr-engine-ai-used', aiLast:'developerhcr-engine-ai-last', adminProfile:'developerhcr-engine-admin-profile' };
+    const K = { theme:'developerhcr-engine-theme', settings:'developerhcr-engine-settings', users:'developerhcr-engine-users', session:'developerhcr-engine-session', aiUsed:'developerhcr-engine-ai-used', aiLast:'developerhcr-engine-ai-last' };
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const safeParse = (v, f) => { try { return v ? JSON.parse(v) : f; } catch { return f; } };
@@ -370,6 +371,7 @@
     function delCookie(name) { try { document.cookie = name + '=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;SameSite=Lax'; } catch {} }
     const read = (k, f) => { try { const v = localStorage.getItem(k); if (v != null) return safeParse(v, f); } catch {} const c = getCookie(k); return c != null ? safeParse(c, f) : f; };
     const write = (k, v) => { const s = JSON.stringify(v); try { localStorage.setItem(k, s); } catch {} setCookie(k, s, 365); };
+    const isPrivateSession = () => read('hcr-private-session', true) !== false;
 
     const STYLE_PRESETS = {
       'cyan-dark':   { light:false, accent:'#67e8f9', accent2:'#8b5cf6', bg:'#07131f', bg2:'#020b12', surface:'rgba(12,24,38,0.9)', surface2:'rgba(18,34,52,0.94)', text:'#eef6ff', muted:'#9fb7c8', border:'rgba(148,163,184,0.22)', grad:'radial-gradient(ellipse at 50% 20%, rgba(103,232,249,.12), transparent 40%), radial-gradient(ellipse at 80% 10%, rgba(139,92,246,.10), transparent 30%), linear-gradient(145deg,#020b12,#07131f 55%,#10102a)' },
@@ -400,22 +402,25 @@
     const defaultSettings = { style: (localStorage.getItem('developerhcr-theme') === 'light' ? 'light' : 'cyan-dark'), mode:'web', shortcuts:'off', autofs:'on' };
     let settings = migrateSettings(Object.assign({}, defaultSettings, read(K.settings, {})));
 
-    function isAdmin(session) { return !!(session && (session.username || '').toLowerCase() === ADMIN_USER && session.admin === true); }
-    function getUsers() { return read(K.users, []); }
-    function saveUsers(u) { write(K.users, u); }
+    function getUsers() { const users = read(K.users, []); return Array.isArray(users) ? users : []; }
+    function saveUsers(users) {
+      write(K.users, users.map(({ name, username, provider, avatar }) => ({ name, username, provider, avatar })));
+    }
     function getSession() { return read(K.session, null); }
-    function setSession(s) { if (s) { write(K.session, s); } else { try { localStorage.removeItem(K.session); } catch {} delCookie(K.session); } }
-    function getAdminProfile() { return read(K.adminProfile, {}); }
-    function saveAdminProfile(p) { write(K.adminProfile, Object.assign(getAdminProfile(), p)); }
+    function setSession(s) {
+      if (s) { write(K.session, { name:s.name, username:s.username, provider:s.provider || 'local-profile' }); }
+      else { try { localStorage.removeItem(K.session); } catch {} delCookie(K.session); }
+    }
+    saveUsers(getUsers());
+    const oldSession = getSession();
+    if (oldSession && oldSession.admin) setSession(oldSession);
     function getAvatarForSession(session) {
       if (!session) return '';
-      if (isAdmin(session)) return (getAdminProfile().avatar || '');
       const user = getUsers().find(u => (u.username||'').toLowerCase() === (session.username||'').toLowerCase());
       return (user && user.avatar) || '';
     }
     function setAvatarForSession(session, dataUrl) {
       if (!session) return;
-      if (isAdmin(session)) { saveAdminProfile({ avatar: dataUrl || '' }); return; }
       const users = getUsers();
       const idx = users.findIndex(u => (u.username||'').toLowerCase() === (session.username||'').toLowerCase());
       if (idx >= 0) { users[idx].avatar = dataUrl || ''; saveUsers(users); }
@@ -452,9 +457,8 @@
     function aiCooldownLeftMs() { const last = getAiLast(); if (!last) return 0; return Math.max(0, AI_COOLDOWN_MS - (Date.now() - last)); }
     function formatCooldown(ms) { const s = Math.ceil(ms / 1000); const m = Math.floor(s / 60); const r = s % 60; return m > 0 ? (m + 'm ' + r + 's') : (r + 's'); }
     function refreshAiUi() {
-      const admin = isAdmin(getSession());
       const aiLeftTab = $('ai-left-tab'); if (aiLeftTab) aiLeftTab.textContent = '∞';
-      const aiLeftChip = $('ai-left-chip'); if (aiLeftChip) aiLeftChip.textContent = admin ? 'Unlimited (Admin)' : 'Unlimited';
+      const aiLeftChip = $('ai-left-chip'); if (aiLeftChip) aiLeftChip.textContent = 'Local answers; no cloud AI';
       const settingsUsed = $('settings-ai-used'); if (settingsUsed) settingsUsed.textContent = getAiUsed();
       const settingsLeft = $('settings-ai-left'); if (settingsLeft) settingsLeft.textContent = 'Unlimited';
       const submit = $('ai-submit'); if (submit) submit.disabled = false;
@@ -502,52 +506,33 @@
     function renderAccount() {
       const session = getSession();
       const loggedIn = !!(session && session.username);
-      const admin = isAdmin(session);
       const avatar = getAvatarForSession(session);
       const fallback = loggedIn ? (session.name || session.username).trim().charAt(0).toUpperCase() : '?';
-      const accountChip = $('account-chip'); if (accountChip) accountChip.textContent = loggedIn ? (session.name || session.username) + (admin ? ' (Admin)' : '') : 'Guest';
+      const accountChip = $('account-chip'); if (accountChip) accountChip.textContent = loggedIn ? (session.name || session.username) : 'Guest';
       renderAvatarEl($('avatar-btn'), avatar, fallback);
       renderAvatarEl($('menu-avatar'), avatar, fallback);
       const menuUserName = $('menu-user-name'); if (menuUserName) menuUserName.textContent = loggedIn ? (session.name || session.username) : 'Guest';
       const menuUserSub = $('menu-user-sub'); if (menuUserSub) menuUserSub.textContent = loggedIn ? ('@' + session.username + ' · device local') : 'Not signed in · device local';
-      const menuAdminBadge = $('menu-admin-badge'); if (menuAdminBadge) menuAdminBadge.classList.toggle('hidden', !admin);
+      const menuAdminBadge = $('menu-admin-badge'); if (menuAdminBadge) menuAdminBadge.classList.add('hidden');
       const menuSignin = $('menu-signin'); if (menuSignin) menuSignin.classList.toggle('hidden', loggedIn);
       const menuSignout = $('menu-signout'); if (menuSignout) menuSignout.classList.toggle('hidden', !loggedIn);
-      const menuAdmin = $('menu-admin'); if (menuAdmin) { menuAdmin.classList.toggle('hidden', !loggedIn); menuAdmin.textContent = admin ? 'Account (Admin)' : 'Account'; }
+      const menuAdmin = $('menu-admin'); if (menuAdmin) menuAdmin.classList.add('hidden');
       refreshAiUi();
     }
 
-    function performLogin(usernameRaw, pass, msgEl) {
+    function performLogin(usernameRaw, msgEl) {
       const username = (usernameRaw || '').trim().toLowerCase();
-      const passVal = pass || '';
-      if (username === ADMIN_USER && (passVal.trimEnd() === ADMIN_PASS || passVal === ADMIN_PASS)) {
-        setSession({ name:'DeveloperHCR', username:'DeveloperHCR', admin:true });
-        if (msgEl) { msgEl.textContent = 'Admin signed in. Unlimited AI enabled on this device.'; msgEl.className = 'notice success'; }
-        closeLoginPrompt(); renderAccount(); return true;
-      }
-      const user = getUsers().find(u => (u.username || '').toLowerCase() === username && (u.pass === passVal || u.pass === passVal.trimEnd()));
+      const user = getUsers().find((profile) => (profile.username || '').toLowerCase() === username);
       if (!user) {
-        if (msgEl) { msgEl.textContent = 'Invalid username or password for this device.'; msgEl.className = 'notice danger'; }
+        if (msgEl) { msgEl.textContent = 'No matching local profile. Create one on the Account page.'; msgEl.className = 'notice danger'; }
         return false;
       }
-      setSession({ name:user.name, username:user.username, admin:false, provider: user.provider || 'local' });
-      if (msgEl) { msgEl.textContent = 'Signed in locally.'; msgEl.className = 'notice success'; }
+      setSession({ name:user.name, username:user.username, provider: user.provider || 'local-profile' });
+      if (msgEl) { msgEl.textContent = 'Local profile opened. This is not authentication.'; msgEl.className = 'notice success'; }
       closeLoginPrompt(); renderAccount(); return true;
     }
-    function performGoogleLocal(msgEl) {
-      const name = (prompt('Continue with Google (local demo, no cloud). Enter display name or email to save on this device:', 'Google User') || '').trim() || 'Google User';
-      const base = name.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,16) || 'google_user';
-      const username = base + '_local';
-      const users = getUsers();
-      let user = users.find(u => (u.username||'').toLowerCase() === username);
-      if (!user) { user = { name, username, pass: 'google-local-demo', provider: 'google-local' }; users.push(user); saveUsers(users); }
-      else { user.name = name; user.provider = 'google-local'; saveUsers(users); }
-      setSession({ name: user.name, username: user.username, admin:false, provider:'google-local' });
-      if (msgEl) { msgEl.textContent = 'Signed in with Google-style local profile (no cloud).'; msgEl.className = 'notice success'; }
-      closeLoginPrompt(); renderAccount();
-    }
     function performGuestLocal(msgEl) {
-      setSession({ name:'Guest', username:'guest_local', admin:false, provider:'guest' });
+      setSession({ name:'Guest', username:'guest_local', provider:'guest' });
       if (msgEl) { msgEl.textContent = 'Continuing as guest on this device (local only).'; msgEl.className = 'notice success'; }
       closeLoginPrompt(); renderAccount();
     }
@@ -566,18 +551,9 @@
     if (dialogLoginForm) dialogLoginForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const u = $('dialog-login-user') ? $('dialog-login-user').value : '';
-      const p = $('dialog-login-pass') ? $('dialog-login-pass').value : '';
-      performLogin(u, p, $('dialog-login-msg'));
+      performLogin(u, $('dialog-login-msg'));
     });
-    const dialogAdminLogin = $('dialog-admin-login');
-    if (dialogAdminLogin) dialogAdminLogin.addEventListener('click', () => {
-      if ($('dialog-login-user')) $('dialog-login-user').value = 'DeveloperHCR';
-      if ($('dialog-login-pass')) $('dialog-login-pass').value = ADMIN_PASS;
-      performLogin('DeveloperHCR', ADMIN_PASS, $('dialog-login-msg'));
-    });
-    const dialogGoogleLogin = $('dialog-google-login'); if (dialogGoogleLogin) dialogGoogleLogin.addEventListener('click', () => performGoogleLocal($('dialog-login-msg')));
     const dialogGuestLogin = $('dialog-guest-login'); if (dialogGuestLogin) dialogGuestLogin.addEventListener('click', () => performGuestLocal($('dialog-login-msg')));
-    const dialogCreateAccount = $('dialog-create-account'); if (dialogCreateAccount) dialogCreateAccount.addEventListener('click', () => { closeLoginPrompt(); window.location.href = 'account.html#signup'; });
 
     // Local extensions (browser-like features, no cloud)
     const EXT_KEY = 'developerhcr-extensions';
@@ -588,7 +564,7 @@
       { id:'compact_mode', label:'Compact mode', desc:'Use tighter spacing for quick links and panels.' },
       { id:'cookie_session', label:'Cookie session support', desc:'Keep local session/preferences mirrored in cookies (no cloud).' }
     ];
-    function getExtensions() { return Object.assign({ remember_last_search:true, quick_new_tab:false, show_device_info:true, compact_mode:false, cookie_session:true }, read(EXT_KEY, {})); }
+    function getExtensions() { return Object.assign({ remember_last_search:false, quick_new_tab:false, show_device_info:true, compact_mode:false, cookie_session:true }, read(EXT_KEY, {})); }
     function saveExtensions(ext) { write(EXT_KEY, ext); }
     function applyExtensions() {
       const ext = getExtensions();
@@ -596,7 +572,7 @@
       const devPanel = $('device-info-grid') ? $('device-info-grid').closest('.panel') : null;
       if (devPanel && getSession()) devPanel.classList.toggle('hidden', !ext.show_device_info);
       const last = read('developerhcr-last-search', '');
-      if (ext.remember_last_search && last && $('web-query') && !$('web-query').value) $('web-query').value = last;
+      if (!isPrivateSession() && ext.remember_last_search && last && $('web-query') && !$('web-query').value) $('web-query').value = last;
       if ($('extensions-msg')) $('extensions-msg').textContent = 'Extensions saved locally (no cloud).';
     }
 
@@ -688,7 +664,7 @@
       { title:'Downloads', url:'downloads.html', keys:'download apk devx os devx billing releases' },
       { title:'Documentation', url:'documentation.html', keys:'docs documentation guide readme' },
       { title:'Gallery', url:'gallery.html', keys:'gallery images logo artwork' },
-      { title:'DevX OS Demo', url:'devx-os-demo.html', keys:'devx os demo desktop admin panel' },
+      { title:'DevX OS Demo', url:'devx-os-demo.html', keys:'devx os demo desktop simulation' },
       { title:'Contact', url:'contact.html', keys:'contact email map message' },
       { title:'Privacy', url:'privacy.html', keys:'privacy policy data' },
       { title:'Terms', url:'terms.html', keys:'terms conditions legal' },
@@ -709,8 +685,17 @@
       if (type === 'github') return 'https://github.com/search?q=' + enc + '&type=repositories';
       return 'https://www.google.com/search?igu=1&q=' + enc;
     }
-    function getRecentSearches() { return read('developerhcr-recent-searches', []); }
+    function clearSearchHistory() {
+      ['developerhcr-last-search', 'developerhcr-recent-searches'].forEach((key) => {
+        try { localStorage.removeItem(key); } catch {}
+        delCookie(key);
+      });
+    }
+    function getRecentSearches() {
+      return isPrivateSession() ? [] : read('developerhcr-recent-searches', []);
+    }
     function addRecentSearch(q) {
+      if (isPrivateSession()) return;
       const list = getRecentSearches().filter(x => x && x.toLowerCase() !== q.toLowerCase());
       list.unshift(q);
       write('developerhcr-recent-searches', list.slice(0, 10));
@@ -737,7 +722,7 @@
         <div class="results-meta">
           <div>
             <h3 style="margin:0">Results for "${esc(q)}"</h3>
-            <p class="muted" style="margin:.15rem 0 0">Google default · DeveloperHCR Engine · unlimited web search</p>
+            <p class="muted" style="margin:.15rem 0 0">External search provider · DeveloperHCR Engine</p>
           </div>
           <div class="row">
             <a class="pill-btn" id="results-open-source" href="${esc(src)}" target="_blank" rel="noreferrer">Open source</a>
@@ -747,7 +732,7 @@
         </div>
         <div class="result-tabs" aria-label="Result sources and types">${tabHtml}</div>
         <div class="results-full-embed"><iframe name="results-frame" id="results-frame" title="Search results for ${esc(q)}" src="${src}" loading="eager" referrerpolicy="no-referrer"></iframe></div>
-        <p class="notice">Results open in full screen on this page. If the embedded view is blocked by the source, use <strong>Open source</strong> or switch to another tab (DuckDuckGo, Brave, Wikipedia, GitHub).</p>
+        <p class="notice">Your query is sent to the selected external search provider. Private Session prevents local history storage; it cannot hide requests from that provider. If the embedded view is blocked, use <strong>Open source</strong> or another provider.</p>
         <h4 style="margin:.7rem 0 .2rem;">Related searches</h4><div class="result-tabs">${suggestions}</div>
         ${recent ? `<h4 style="margin:.7rem 0 .2rem;">Recent searches</h4><div class="result-tabs">${recent}</div>` : ''}
         ${innerHtml}
@@ -766,10 +751,19 @@
       const q = $('web-query').value.trim();
       if (!q) return;
       const ext = getExtensions();
-      if (ext.remember_last_search) { try { write('developerhcr-last-search', q); } catch {} }
+      if (!isPrivateSession() && ext.remember_last_search) write('developerhcr-last-search', q);
       addRecentSearch(q);
       renderWebResults(q, 'web');
     });
+    const privateToggle = $('private-session-toggle');
+    if (privateToggle) {
+      privateToggle.checked = isPrivateSession();
+      if (privateToggle.checked) clearSearchHistory();
+      privateToggle.addEventListener('change', () => {
+        write('hcr-private-session', privateToggle.checked);
+        if (privateToggle.checked) clearSearchHistory();
+      });
+    }
     $('focus-results-btn').addEventListener('click', () => {
       const q = $('web-query').value.trim();
       if (q) renderWebResults(q, currentResultTab || 'web'); else setSearchFullscreen(true);
@@ -779,7 +773,7 @@
     const corpus = [
       { keys:['commit','commits','applied','history'], answer: () => `DeveloperHCR/HCRAPP has <strong>${(($('commit-count') || $('footer-commits') || {}).textContent || '76')}</strong> commits applied in all time. You can view the full chronological list in README and on GitHub.`, links:[['Commits on GitHub','https://github.com/DeveloperHCR/HCRAPP/commits/main'],['Home','home.html']] },
       { keys:['star','stars','github','repo','repository'], answer: () => 'The project repository is DeveloperHCR/HCRAPP on GitHub. You can view stars, code, releases, and commits there.', links:[['Repository','https://github.com/DeveloperHCR/HCRAPP'],['Stargazers','https://github.com/DeveloperHCR/HCRAPP/stargazers']] },
-      { keys:['devx os','devxos','android os','desktop os','admin panel demo'], answer: () => 'DevX OS 3.0 is a desktop-style Android environment concept by DeveloperHCR. The site includes a browser demo and downloads for the stable APK.', links:[['DevX OS demo','devx-os-demo.html#admin-panel'],['Downloads','downloads.html'],['DevX OS release','https://github.com/DeveloperHCR/HCRAPP/releases/tag/DevXOS-3.0(stable)']] },
+      { keys:['devx os','devxos','android os','desktop os'], answer: () => 'DevX OS 3.0 is a desktop-style Android environment concept by DeveloperHCR. The site includes a browser simulation and downloads for the stable APK.', links:[['DevX OS details','devx-os.html'],['Downloads','downloads.html'],['DevX OS release','https://github.com/DeveloperHCR/HCRAPP/releases/tag/DevXOS-3.0(stable)']] },
       { keys:['billing','invoice','devx billing','shop'], answer: () => 'DevX Billing 1.3.2 is a shop/invoice management app. You can download the official APK from the Downloads page and try the web demo (use sample data only; browser storage is local/origin-shared).', links:[['Downloads','downloads.html'],['Web demo','https://developerhcr.github.io/DevX_Billing/'],['Release','https://github.com/DeveloperHCR/DevX_Billing/releases/tag/DevX_billing_1.3.2']] },
       { keys:['download','downloads','apk'], answer: () => 'Official downloads are available on the Downloads page, including DevX OS 3.0 (Stable) APK and DevX Billing 1.3.2 APK with explanations.', links:[['Downloads page','downloads.html'],['DevX OS APK','https://github.com/DeveloperHCR/HCRAPP/releases/download/DevXOS-3.0(stable)/DevXOS3.0.apk'],['DevX Billing APK','https://github.com/DeveloperHCR/DevX_Billing/releases/download/DevX_billing_1.3.2/DevX_Billing.apk']] },
       { keys:['contact','email','location','map','message'], answer: () => 'You can contact DeveloperHCR at <a href="mailto:developerhcr@gmail.com">developerhcr@gmail.com</a> or via the Contact page (map and email form that opens your mail app).', links:[['Contact','contact.html']] },
@@ -788,7 +782,7 @@
       { keys:['privacy','terms','legal'], answer: () => 'Privacy and Terms pages are available from the site navigation and settings all-pages list.', links:[['Privacy','privacy.html'],['Terms','terms.html']] },
       { keys:['doc','docs','documentation','guide'], answer: () => 'Documentation and project notes are on the Docs page and in the repository README.', links:[['Docs','documentation.html'],['README','https://github.com/DeveloperHCR/HCRAPP#readme']] },
       { keys:['gallery','logo','image','artwork'], answer: () => 'The Gallery page shows DeveloperHCR visual assets. The site logo uses the official DeveloperHCR logo image (from .backend/Main/data.png).', links:[['Gallery','gallery.html']] },
-      { keys:['login','sign up','signup','account','admin','password','chrome','google account'], answer: () => 'DeveloperHCR Engine supports local device account sign-in/sign-up (no cloud), profile, and device info on the Account page. Admin account: DeveloperHCR (unlimited AI access).', links:[['Account','account.html'],['Settings','search.html']] },
+      { keys:['login','sign up','signup','account','admin','password','chrome','google account'], answer: () => 'The Account page provides a convenience profile stored on this device; it is not authentication. Administration is available only through the authenticated local service linked from About.', links:[['Local profile','account.html'],['About and administration','about.html'],['Settings','settings.html']] },
       { keys:['setting','settings','all pages','navigation','upper'], answer: () => 'Use Settings to customize theme, default mode, quick links, accent, and web results view. Settings and the top bar show all DeveloperHCR pages.', links:[['Open Settings','search.html'],['Home','home.html']] }
     ];
 
@@ -832,7 +826,7 @@
 
       // result/help intent
       if (q === 'result' || q === 'results' || q.includes('show result')) {
-        return { html: `<h3>Results</h3><p>Use <strong>Web Search (Unlimited)</strong> to view full-screen web results on this website (no other tab). Use <strong>AI Search</strong> for on-device answers (12 per browser, unlimited for admin).</p><ul><li><a href="#" onclick="document.getElementById('tab-web').click();return false;">Switch to Web Search</a></li><li><a href="${webUrl}" target="_blank" rel="noreferrer">Open on Google</a></li></ul>` };
+        return { html: `<h3>Results</h3><p>Use <strong>Web Search</strong> to view results here. AI Search provides local, preset answers and does not connect to a cloud AI service.</p><ul><li><a href="#" onclick="document.getElementById('tab-web').click();return false;">Switch to Web Search</a></li><li><a href="${webUrl}" target="_blank" rel="noreferrer">Open on Google</a></li></ul>` };
       }
 
       // corpus match
@@ -849,7 +843,6 @@
 
     $('ai-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      const admin = isAdmin(getSession());
       const q = $('ai-query').value.trim(); if (!q) return;
       setAiUsed(getAiUsed() + 1);
       refreshAiUi();
@@ -893,5 +886,6 @@
     applySettings(); refreshAiUi(); renderAccount(); renderExtensions(); applyExtensions();
   })();
   </script>
+  <script src="../js/platform.js"></script>
 </body>
 </html>

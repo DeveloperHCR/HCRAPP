@@ -14,6 +14,7 @@ Security notes:
 from __future__ import annotations
 
 import argparse
+import getpass
 import hashlib
 import hmac
 import json
@@ -192,16 +193,15 @@ def _hash_password(password: str, salt_hex: str) -> str:
 def _normalize_admin_data(data: Any) -> Dict[str, Any]:
     if not isinstance(data, dict):
         data = {}
-    # Migrate legacy bootstrap-derived local auth state: no hardcoded/bootstrap password by default.
-    # This removes old bootstrap password hashes stored locally by previous versions.
+    # Migrate legacy bootstrap-derived local auth state to fail closed.
     if str(data.get("source") or "") == "bootstrap" and os.environ.get("HCRAPP_ADMIN_PASSWORD") in (None, ""):
         data = {
-            "password_required": False,
+            "password_required": True,
             "salt": "",
             "password_hash": "",
             "created_at": str(data.get("created_at") or utc_now_iso()),
             "updated_at": utc_now_iso(),
-            "note": "Admin password is configurable. Set it from Local Setup if needed.",
+            "note": "Set an admin password with --set-admin-password before using the dashboard.",
         }
         return data
     # Support env override marker in runtime only; stored config stays local.
@@ -212,6 +212,7 @@ def _normalize_admin_data(data: Any) -> Dict[str, Any]:
     data.setdefault("created_at", utc_now_iso())
     data.setdefault("updated_at", utc_now_iso())
     if not bool(data.get("password_required")) and os.environ.get("HCRAPP_ADMIN_PASSWORD") in (None, ""):
+        data["password_required"] = True
         data["salt"] = ""
         data["password_hash"] = ""
     return data
@@ -221,15 +222,15 @@ def load_or_init_admin() -> Dict[str, Any]:
     data = _load_json(get_admin_path(), None)
     if not isinstance(data, dict):
         data = {
-            "password_required": False,
+            "password_required": True,
             "salt": "",
             "password_hash": "",
             "created_at": utc_now_iso(),
             "updated_at": utc_now_iso(),
-            "note": "Admin password is configurable. Set it from Local Setup if needed.",
+            "note": "Set an admin password with --set-admin-password before using the dashboard.",
         }
         _safe_write_json(get_admin_path(), data)
-        append_log("info", "Initialized local admin configuration (password not required)")
+        append_log("info", "Initialized local admin configuration (locked until password is set)")
         return data
     norm = _normalize_admin_data(data)
     if norm != data:
@@ -247,10 +248,8 @@ def _env_password_override() -> Optional[str]:
 
 
 def admin_password_required() -> bool:
-    if _env_password_override() is not None:
-        return True
-    data = load_or_init_admin()
-    return bool(data.get("password_required"))
+    load_or_init_admin()
+    return True
 
 
 def verify_admin_password(password: str) -> bool:
@@ -259,7 +258,7 @@ def verify_admin_password(password: str) -> bool:
         return hmac.compare_digest(password, env_pw)
     data = load_or_init_admin()
     if not bool(data.get("password_required")):
-        return True  # not required/configurable (localhost-only). User may leave blank.
+        return False
     salt = str(data.get("salt") or "")
     ph = str(data.get("password_hash") or "")
     if not salt or not ph:
@@ -271,24 +270,14 @@ def verify_admin_password(password: str) -> bool:
 
 
 def set_admin_password(new_password: str) -> Dict[str, Any]:
-    """Set or disable admin password (configurable). Empty disables requirement."""
+    """Set a server-side admin password; disabling authentication is not supported."""
     if _env_password_override() is not None:
         return {"ok": False, "error": "Admin password is controlled by HCRAPP_ADMIN_PASSWORD environment variable."}
     if new_password is None:
         new_password = ""
     new_password = str(new_password)
-    if new_password == "":
-        data = {
-            "password_required": False,
-            "salt": "",
-            "password_hash": "",
-            "created_at": (load_or_init_admin().get("created_at") or utc_now_iso()),
-            "updated_at": utc_now_iso(),
-            "note": "Admin password is configurable. Set it from Local Setup if needed.",
-        }
-        _safe_write_json(get_admin_path(), data)
-        append_log("info", "Admin password requirement disabled (configurable)")
-        return {"ok": True, "password_required": False}
+    if len(new_password) < 12:
+        return {"ok": False, "error": "Admin password must be at least 12 characters."}
     salt = secrets.token_hex(16)
     data = {
         "password_required": True,
@@ -298,6 +287,8 @@ def set_admin_password(new_password: str) -> Dict[str, Any]:
         "updated_at": utc_now_iso(),
     }
     _safe_write_json(get_admin_path(), data)
+    if "SESSIONS" in globals():
+        SESSIONS.clear()
     append_log("info", "Admin password updated (configurable)")
     return {"ok": True, "password_required": True}
 
@@ -382,6 +373,10 @@ class SessionStore:
     def delete(self, token: str) -> None:
         with self._lock:
             self._sessions.pop(token, None)
+
+    def clear(self) -> None:
+        with self._lock:
+            self._sessions.clear()
 
     def _cleanup_locked(self, now: float) -> None:
         expired = [k for k, v in self._sessions.items() if v.expires_at <= now]
@@ -1047,6 +1042,10 @@ def _health_check() -> Dict[str, Any]:
     return {"ok": ok, "checks": checks, "time": utc_now_iso()}
 
 
+def _public_health_check() -> Dict[str, Any]:
+    return {"ok": True, "service": APP_NAME, "running": True}
+
+
 def _dashboard_html() -> str:
     # Single-file localhost dashboard UI (served by local.py only).
     return r'''<!doctype html>
@@ -1184,11 +1183,11 @@ a{color:var(--primary)}
       </div>
       <div class="card">
         <h3>Admin Security Settings</h3>
-        <p class="small muted">Password is configurable and stored locally (hashed) by the localhost service. Leave new password empty to disable password requirement.</p>
+        <p class="small muted">A server-side password is always required. Passwords are stored as salted PBKDF2 hashes; use the local CLI to initialize an unconfigured service.</p>
         <div id="admin-pw-state" class="small muted"></div>
-        <label style="margin-top:8px;display:block">Current password (if required)</label>
+        <label style="margin-top:8px;display:block">Current password</label>
         <input id="admin-current-pw" type="password" autocomplete="current-password" placeholder="Current password">
-        <label style="margin-top:8px;display:block">New password (empty to disable)</label>
+        <label style="margin-top:8px;display:block">New password (minimum 12 characters)</label>
         <input id="admin-new-pw" type="password" autocomplete="new-password" placeholder="New password">
         <div class="row"><button onclick="updateAdminPassword()">Save Admin Password Setting</button></div>
         <pre id="admin-pw-out"></pre>
@@ -1438,7 +1437,7 @@ class LocalHandler(BaseHTTPRequestHandler):
             return self._send(HTTPStatus.OK, _dashboard_html().encode("utf-8"), "text/html; charset=utf-8")
 
         if path == "/health":
-            return self._send_json(HTTPStatus.OK, _health_check())
+            return self._send_json(HTTPStatus.OK, _public_health_check())
 
         if path == "/api/public/info":
             cfg = load_config()
@@ -1715,11 +1714,27 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     p.add_argument("--host", default=DEFAULT_HOST, help="Bind host (forced to 127.0.0.1 for safety)")
     p.add_argument("--port", type=int, default=DEFAULT_PORT, help="Bind port (default: 3383)")
     p.add_argument("--status", action="store_true", help="Print local service config/status paths and exit")
+    p.add_argument("--set-admin-password", action="store_true", help="Securely configure the local admin password")
     return p.parse_args(argv)
 
 
 def main(argv: Optional[List[str]] = None) -> int:
     args = parse_args(argv)
+    if args.set_admin_password:
+        if _env_password_override() is not None:
+            print("Admin password is set through HCRAPP_ADMIN_PASSWORD; change it in the server environment.")
+            return 2
+        password = getpass.getpass("New admin password (minimum 12 characters): ")
+        confirmation = getpass.getpass("Confirm admin password: ")
+        if password != confirmation:
+            print("Passwords do not match.")
+            return 2
+        result = set_admin_password(password)
+        if not result.get("ok"):
+            print(result.get("error", "Could not set admin password."))
+            return 2
+        print("Local admin password configured. Existing sessions have been invalidated.")
+        return 0
     if args.status:
         cfg = load_config()
         load_or_init_admin()

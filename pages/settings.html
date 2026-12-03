@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07131f">
+  <title>Settings | DeveloperHCR</title>
+  <style>
+    :root{color-scheme:dark;--bg:#07131f;--panel:#0c1a29;--text:#eef6ff;--muted:#a9bdce;--line:#294158;--accent:#67e8f9}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+    body.light-mode{color-scheme:light;--bg:#edf4fa;--panel:#fff;--text:#15283b;--muted:#52677d;--line:#cbd5e1;--accent:#075985}
+    a{color:var(--accent)}button,input,select{font:inherit}button,select,input[type=text],input[type=password],input[type=number]{border:1px solid var(--line);border-radius:9px;padding:.65rem;background:#102235;color:var(--text)}
+    body.light-mode button,body.light-mode select,body.light-mode input{background:#fff}
+    button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+    .wrap{width:min(920px,calc(100% - 2rem));margin:1.5rem auto 5rem}.panel{border:1px solid var(--line);border-radius:16px;padding:1rem clamp(1rem,3vw,1.5rem);margin:1rem 0;background:var(--panel)}
+    body.compact-mode .panel{padding:.65rem 1rem;margin:.6rem 0}
+    .row{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin:.9rem 0}.row input[type=checkbox]{width:1.2rem;height:1.2rem;accent-color:#22d3ee}
+    .field{display:grid;gap:.4rem;margin:.8rem 0}.field input,.field select{width:100%;min-width:0}.muted{color:var(--muted)}.notice{border-left:3px solid #fbbf24;padding:.5rem .75rem;background:#211e16}
+    .actions{display:flex;flex-wrap:wrap;gap:.6rem}.danger{border-color:#9f4949}.status{min-height:1.5em}
+    @media(max-width:520px){.row{align-items:flex-start}.wrap{width:min(100% - 1rem,920px);margin-top:.75rem}.panel{padding:1rem}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <p><a href="home.html">← DeveloperHCR™</a></p>
+    <h1>Settings</h1>
+    <p class="muted">Preferences stay in this browser. Sensitive credentials are never saved here.</p>
+
+    <section class="panel" aria-labelledby="appearance-heading">
+      <h2 id="appearance-heading">Appearance</h2>
+      <div class="field"><label for="theme">Theme</label><select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+      <div class="row"><label for="compact">Compact interface</label><input id="compact" type="checkbox"></div>
+      <div class="row"><label for="animations">Animations</label><input id="animations" type="checkbox"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="privacy-heading">
+      <h2 id="privacy-heading">Privacy</h2>
+      <div class="row"><label for="private">Private Session (on by default)</label><input id="private" type="checkbox"></div>
+      <p class="muted">Private Session disables local search-history saving and clears existing Engine history. Search providers still receive and process requests sent to them.</p>
+      <p class="muted">Clearing preferences does not remove saved DevX Billing invoices or data owned by other apps on this origin.</p>
+      <div class="actions"><button id="clearhistory" type="button">Clear search history</button><button id="cleardata" class="danger" type="button">Clear DeveloperHCR preferences</button></div>
+      <p id="privacy-status" class="status muted" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="engine-heading">
+      <h2 id="engine-heading">Engine &amp; AI</h2>
+      <div class="field"><label for="provider">API provider</label><select id="provider"><option>Server-side proxy (required)</option><option>OpenAI-compatible proxy (coming soon)</option></select></div>
+      <div class="field"><label for="model">Model</label><input id="model" type="text" autocomplete="off" placeholder="Configured by your secure backend"></div>
+      <div class="field"><label for="api-key">API key (not saved or sent)</label><input id="api-key" type="password" autocomplete="new-password" spellcheck="false"></div>
+      <div class="field"><label for="request-limit">Maximum requests per action/session</label><input id="request-limit" type="number" min="1" max="100" value="1"></div>
+      <div class="row"><label for="ai-enabled">Enable AI integration</label><input id="ai-enabled" type="checkbox" disabled></div>
+      <div class="actions"><button id="test-connection" type="button" disabled>Test connection</button><button id="delete-api-key" type="button">Delete API key</button></div>
+      <p class="notice">AI integration is unavailable on this static site. There is no secure API proxy configured. Do not enter a real key: this page never transmits or stores it. A backend is required before AI can be enabled or tested.</p>
+      <p id="ai-status" class="status muted" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="security-heading">
+      <h2 id="security-heading">Security</h2>
+      <p>Admin access is available only through the separately configured local service. This website does not authenticate administrators.</p>
+      <p class="muted">Local admin sessions expire after 8 hours. Production deployments require server-side authentication and rate limiting.</p>
+      <a href="about.html">About and authorized admin access</a>
+    </section>
+
+    <section class="panel" aria-labelledby="guide-heading">
+      <h2 id="guide-heading">Guided onboarding</h2>
+      <p class="muted">Restart the introduction to the platform navigation and tools.</p>
+      <button id="guide" type="button">Restart Guide</button>
+    </section>
+
+    <section class="panel" aria-labelledby="about-heading">
+      <h2 id="about-heading">About</h2>
+      <p>DeveloperHCR™ Platform 2026.12</p>
+      <p><a href="documentation.html">Documentation</a> · <a href="https://github.com/DeveloperHCR/HCRAPP" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="privacy.html">Privacy</a></p>
+    </section>
+  </main>
+  <script src="../js/platform.js"></script>
+  <script src="../js/settings.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "DeveloperHCR",
+  "short_name": "HCRAPP",
+  "start_url": "./pages/home.html",
+  "display": "standalone",
+  "background_color": "#07131f",
+  "theme_color": "#07131f",
+  "description": "DeveloperHCR software platform",
+  "icons": [
+    { "src": "assets/images/developerhcr-logo.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

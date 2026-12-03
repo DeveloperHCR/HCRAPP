@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gallery | DeveloperHCR</title>
+    <meta name="theme-color" content="#07131f">
+    <link rel="manifest" href="../manifest.json">
     <style>
 :root {
   --bg: #07131f;
@@ -312,6 +314,22 @@ textarea { min-height: 130px; resize: vertical; }
   .language-select { min-width: 78px; padding: 0.55rem 0.4rem; }
   .menu-toggle { width: 38px; height: 38px; }
 }
+.gallery-filters{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
+.gallery-filters button,.viewer-actions button{border:1px solid var(--border);border-radius:999px;background:var(--panel);color:var(--text);padding:.6rem .85rem;cursor:pointer}
+.gallery-filters button[aria-pressed=true]{border-color:var(--primary);color:var(--primary)}
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:1rem}
+.gallery-item{width:100%;height:100%;text-align:left;border:1px solid var(--border);border-radius:16px;padding:.7rem;background:var(--panel);color:var(--text);cursor:zoom-in}
+.gallery-item img{width:100%;height:220px;object-fit:contain;background:rgba(0,0,0,.12);border-radius:10px}
+.gallery-item span{display:block;margin:.6rem .2rem .15rem;font-weight:700}
+.gallery-item small{display:block;margin:0 .2rem;color:var(--muted)}
+.gallery-viewer{width:min(1000px,calc(100% - 1rem));max-width:1000px;max-height:calc(100dvh - 1rem);border:1px solid var(--border);border-radius:16px;background:var(--bg);color:var(--text);padding:1rem}
+.gallery-viewer::backdrop{background:rgba(0,0,0,.82);backdrop-filter:blur(5px)}
+.viewer-head,.viewer-actions{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.viewer-image-wrap{overflow:auto;max-height:65dvh;text-align:center;margin:1rem 0}
+.viewer-image{max-width:100%;max-height:65dvh;object-fit:contain;transform:scale(1);transform-origin:center;transition:transform .15s ease}
+.viewer-actions input{width:min(220px,45vw)}
+.gallery-empty{color:var(--muted);padding:1rem 0}
+[hidden]{display:none!important}
 </style>
 
 
@@ -351,18 +369,40 @@ textarea { min-height: 130px; resize: vertical; }
 
     <main class="page-content">
         <div class="container">
-            <div class="feature-grid">
-                <figure class="info-card glass-panel">
-                    <img src="../assets/images/developerhcr-logo.png" alt="DeveloperHCR logo">
-                    <figcaption class="muted">DeveloperHCR logo</figcaption>
-                </figure>
-                <figure class="info-card glass-panel">
-                    <img src="../assets/images/hacker-artwork.svg" alt="DeveloperHCR digital artwork">
-                    <figcaption class="muted">DeveloperHCR digital artwork</figcaption>
-                </figure>
+            <p class="page-copy">Browse published platform artwork. Project screenshots will appear here as they are added; unavailable media is not represented by placeholders.</p>
+            <nav class="gallery-filters" aria-label="Gallery categories">
+                <button type="button" data-filter="All" aria-pressed="true">All</button>
+                <button type="button" data-filter="DevX OS" aria-pressed="false">DevX OS</button>
+                <button type="button" data-filter="DevX Billing" aria-pressed="false">DevX Billing</button>
+                <button type="button" data-filter="DeveloperHCR Engine" aria-pressed="false">DeveloperHCR Engine</button>
+                <button type="button" data-filter="DeveloperHCR UI" aria-pressed="false">DeveloperHCR UI</button>
+                <button type="button" data-filter="Development" aria-pressed="false">Development</button>
+                <button type="button" data-filter="Branding" aria-pressed="false">Branding</button>
+            </nav>
+            <div class="gallery-grid" id="gallery-grid">
+                <button class="gallery-item" type="button" data-category="Branding" data-caption="DeveloperHCR™ logo">
+                    <img src="../assets/images/developerhcr-logo.png" alt="DeveloperHCR logo" loading="lazy">
+                    <span>DeveloperHCR™ logo</span><small>Branding</small>
+                </button>
+                <button class="gallery-item" type="button" data-category="Development" data-caption="DeveloperHCR digital artwork">
+                    <img src="../assets/images/hacker-artwork.svg" alt="DeveloperHCR digital artwork" loading="lazy">
+                    <span>DeveloperHCR digital artwork</span><small>Development</small>
+                </button>
             </div>
+            <p id="gallery-empty" class="gallery-empty" hidden>No published media in this category yet.</p>
         </div>
     </main>
+    <dialog class="gallery-viewer" id="gallery-viewer" aria-label="Gallery image viewer">
+        <div class="viewer-head"><h2 id="viewer-caption">Gallery image</h2><button id="viewer-close" type="button" aria-label="Close image viewer">Close</button></div>
+        <div class="viewer-image-wrap"><img class="viewer-image" id="viewer-image" alt=""></div>
+        <div class="viewer-actions">
+            <button id="viewer-prev" type="button" aria-label="Previous image">Previous</button>
+            <span id="viewer-count" aria-live="polite"></span>
+            <button id="viewer-next" type="button" aria-label="Next image">Next</button>
+            <label for="viewer-zoom">Zoom</label><input id="viewer-zoom" type="range" min="1" max="3" step=".1" value="1">
+            <button id="viewer-fullscreen" type="button">Fullscreen</button>
+        </div>
+    </dialog>
 
     <footer class="site-footer">
         <div class="container footer-content">
@@ -387,5 +427,7 @@ textarea { min-height: 130px; resize: vertical; }
     <script src="../js/main.js?v=20261121-mobile"></script>
     <script src="../js/navigation.js"></script>
     <script src="../js/language.js"></script>
+    <script src="../js/platform.js"></script>
+    <script src="../js/gallery.js"></script>
 </body>
 </html>

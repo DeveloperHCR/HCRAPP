@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DeveloperHCR Tools</title>
+  <link rel="manifest" href="../manifest.json">
+  <style>
+    :root{color-scheme:dark;--bg:#07131f;--panel:rgba(12,24,38,.92);--text:#eef6ff;--muted:#9fb7c8;--primary:#67e8f9;--border:rgba(148,163,184,.18)}
+    *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#020b12,#07131f);color:var(--text)}body.light-mode{color-scheme:light;--bg:#edf4fa;--panel:#fff;--text:#15283b;--muted:#52677d}
+    a{color:inherit;text-decoration:none}.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.8rem;min-height:68px;padding:.5rem 1rem;background:rgba(7,19,31,.9);border-bottom:1px solid var(--border);backdrop-filter:blur(16px)}.top img{width:36px;height:36px;border-radius:50%}.top strong{color:var(--primary)}.top nav{margin-left:auto;display:flex;gap:.3rem}.top nav a{padding:.5rem .7rem;border-radius:9px;color:var(--muted)}.top nav a:hover,.top nav a.active{background:rgba(103,232,249,.1);color:var(--primary)}
+    main{width:min(1180px,calc(100% - 2rem));margin:0 auto;padding:2rem 0}.tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}.tabs button{border:1px solid var(--border);border-radius:999px;background:var(--panel);color:var(--text);padding:.65rem .9rem;cursor:pointer}.tabs button.active{border-color:var(--primary);color:var(--primary)}
+    .lab{display:none}.lab.active{display:block}.warning{border:1px solid rgba(245,158,11,.4);background:rgba(245,158,11,.08);color:#fbbf24;border-radius:12px;padding:.8rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}.card{border:1px solid var(--border);border-radius:16px;padding:1rem;background:var(--panel)}.card h3{margin:.2rem 0}.card p{color:var(--muted)}textarea,input,select{width:100%;border:1px solid var(--border);border-radius:10px;background:rgba(255,255,255,.04);color:var(--text);padding:.75rem}textarea{min-height:130px;resize:vertical}.actions{display:flex;gap:.5rem;flex-wrap:wrap;margin:.6rem 0}.actions button,.card button{min-height:42px;border-radius:10px;border:1px solid var(--border);background:rgba(103,232,249,.08);color:var(--text);cursor:pointer;padding:.55rem .75rem}.output{white-space:pre-wrap;word-break:break-word;border:1px solid var(--border);border-radius:10px;padding:.8rem;min-height:55px;background:rgba(0,0,0,.12)}
+    @media(max-width:720px){.top nav{display:none}main{width:min(100% - 1rem,1180px)}}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="brand-logo" href="home.html" aria-label="DeveloperHCR Home"><img src="../assets/images/developerhcr-logo.png" alt="" style="vertical-align:middle"><strong> DeveloperHCR™</strong></a>
+    <nav><a href="home.html">Home</a><a href="search.html">Engine</a><a class="active" href="tools.html">Tools</a><a href="projects.html">Projects</a><a href="about.html">About</a></nav>
+  </header>
+  <main>
+    <h1>DeveloperHCR Labs</h1>
+    <p style="color:var(--muted)">Defensive utilities run locally in your browser unless an explicit network check is selected.</p>
+    <div class="tabs" role="tablist">
+      <button class="active" data-lab="security">Security Lab</button>
+      <button data-lab="creative">Creative Lab</button>
+      <button data-lab="system">System Tools</button>
+      <button data-lab="darkest">The Darkest Area</button>
+    </div>
+
+    <section class="lab active" id="security">
+      <div class="warning">USE ONLY ON SYSTEMS YOU OWN OR ARE AUTHORIZED TO TEST.</div>
+      <div class="grid" style="margin-top:1rem">
+        <article class="card"><h3>Password Strength</h3><label for="pw">Sample password (processed locally)</label><input id="pw" type="password" autocomplete="off" placeholder="Test a sample password"><div class="output" id="pwout" style="margin-top:.6rem" aria-live="polite">Enter text locally</div></article>
+        <article class="card"><h3>Base64 Encoder</h3><textarea id="b64in" placeholder="Text"></textarea><div class="actions"><button id="b64enc">Encode</button><button id="b64dec">Decode</button></div><div class="output" id="b64out"></div></article>
+        <article class="card"><h3>Secure Random</h3><input id="randlen" type="number" value="32" min="8" max="128" aria-label="Length"><div class="actions"><button id="randomize">Generate</button></div><div class="output" id="randout"></div></article>
+        <article class="card"><h3>URL / JWT Inspector</h3><textarea id="inspectin" placeholder="Paste a URL or JWT for local parsing"></textarea><div class="actions"><button id="inspect">Inspect</button></div><div class="output" id="inspectout"></div></article>
+        <article class="card"><h3>Hash Calculator</h3><textarea id="hashin" placeholder="Text to hash locally"></textarea><label for="hash-algorithm">Algorithm</label><select id="hash-algorithm"><option>SHA-256</option><option>SHA-384</option><option>SHA-512</option></select><div class="actions"><button id="hashbtn">Calculate hash</button></div><div class="output" id="hashout" aria-live="polite"></div></article>
+        <article class="card"><h3>Regex Tester</h3><input id="regex-pattern" type="text" aria-label="Regular expression"><textarea id="regex-sample" placeholder="Sample text"></textarea><div class="actions"><button id="regexbtn">Test locally</button></div><div class="output" id="regexout" aria-live="polite"></div></article>
+        <article class="card"><h3>Security Header Checker</h3><input id="headerurl" type="url" placeholder="https://example.com"><div class="actions"><button id="headercheck">Check browser access</button></div><div class="output" id="headerout">Browser CORS or mixed-content restrictions may prevent a check. This tool is not a substitute for a server-side audit.</div></article>
+        <article class="card"><h3>Log Suspicion Analyzer</h3><textarea id="login" placeholder="Paste local logs"></textarea><div class="actions"><button id="loganalyze">Analyze locally</button></div><div class="output" id="logout"></div></article>
+      </div>
+    </section>
+
+    <section class="lab" id="creative">
+      <div class="warning">Creative output is generated locally. No uploaded images leave this page.</div>
+      <div class="grid" style="margin-top:1rem">
+        <article class="card"><h3>Color Palette</h3><input id="color" type="color" value="#67e8f9"><div class="actions"><button id="palette">Generate palette</button></div><div class="output" id="paletteout"></div></article>
+        <article class="card"><h3>Gradient Generator</h3><input id="grad1" type="color" value="#67e8f9"><input id="grad2" type="color" value="#8b5cf6" style="margin-top:.5rem"><div class="actions"><button id="gradient">Create CSS</button></div><div class="output" id="gradientout"></div></article>
+        <article class="card"><h3>QR Generator</h3><label for="qrtext">Text or URL</label><input id="qrtext" placeholder="Text to encode"><div class="row"><label for="qr-consent">Send this content to api.qrserver.com to create the QR image</label><input id="qr-consent" type="checkbox"></div><div class="actions"><button id="qrb">Create QR</button></div><div id="qrout" class="output" aria-live="polite">External QR service is used only after you opt in.</div></article>
+        <article class="card"><h3>Markdown Preview</h3><textarea id="mdin" placeholder="# Heading"></textarea><div class="output" id="mdout" style="margin-top:.6rem"></div></article>
+        <article class="card"><h3>JSON Formatter</h3><textarea id="jsonin" placeholder='{"example": true}'></textarea><div class="actions"><button id="jsonbtn">Format and validate</button></div><div class="output" id="jsonout" aria-live="polite"></div></article>
+        <article class="card"><h3>URL Encoder / Decoder</h3><textarea id="urlin" placeholder="Enter text or an encoded component"></textarea><div class="actions"><button id="urlencode">Encode</button><button id="urldecode">Decode</button></div><div class="output" id="urlout" aria-live="polite"></div></article>
+        <article class="card"><h3>Timestamp Converter</h3><input id="timestamp" type="text" inputmode="numeric" placeholder="Unix timestamp in seconds or milliseconds"><div class="actions"><button id="timestampbtn">Convert</button></div><div class="output" id="timestampout" aria-live="polite"></div></article>
+        <article class="card"><h3>UUID Generator</h3><div class="actions"><button id="uuidbtn">Generate UUID</button></div><div class="output" id="uuidout" aria-live="polite"></div></article>
+      </div>
+    </section>
+
+    <section class="lab" id="system">
+      <div class="warning">Browser data is shown only on this device and is not transmitted by these tools.</div>
+      <div class="grid" id="sysgrid" style="margin-top:1rem"></div>
+    </section>
+
+    <section class="lab" id="darkest">
+      <div class="warning"><strong>ADVANCED AREA</strong><br>Use only for systems and projects you own or are authorized to test.</div>
+      <div class="grid" style="margin-top:1rem">
+        <article class="card"><h3>Local Configuration Checklist</h3><ul><li>Secrets excluded from source</li><li>Secure session cookies enabled</li><li>Security headers configured</li><li>Dependency versions reviewed</li><li>Least-privilege permissions used</li></ul></article>
+        <article class="card"><h3>Dependency Risk Checklist</h3><textarea id="deps" placeholder="Paste package or dependency names"></textarea><div class="output" id="depsout" style="margin-top:.6rem">Review dependency versions, maintenance status, license, and known advisories.</div></article>
+        <article class="card"><h3>Encoded Data Inspector</h3><textarea id="encoded" placeholder="Paste encoded or suspicious text"></textarea><div class="actions"><button id="encodedbtn">Inspect locally</button></div><div class="output" id="encodedout"></div></article>
+      </div>
+    </section>
+  </main>
+  <script src="../js/platform.js"></script>
+  <script src="../js/tools.js" defer></script>
+</body>
+</html>

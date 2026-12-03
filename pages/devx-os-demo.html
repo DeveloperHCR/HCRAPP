@@ -208,7 +208,7 @@
                 <button class="desktop-icon" data-open-app="files"><span class="icon" aria-hidden="true">📁</span><span>Files</span></button>
                 <button class="desktop-icon" data-open-app="notes"><span class="icon" aria-hidden="true">📝</span><span>Notes</span></button>
                 <button class="desktop-icon" data-open-app="settings"><span class="icon" aria-hidden="true">⚙️</span><span>Settings</span></button>
-                <button class="desktop-icon" data-open-app="admin"><span class="icon" aria-hidden="true">🛡️</span><span>Admin Panel</span></button>
+                <button class="desktop-icon" data-open-app="overview"><span class="icon" aria-hidden="true">📊</span><span>System Overview</span></button>
                 <button class="desktop-icon" data-open-app="calculator"><span class="icon" aria-hidden="true">🧮</span><span>Calculator</span></button>
                 <button class="desktop-icon" data-open-app="calendar"><span class="icon" aria-hidden="true">📅</span><span>Calendar</span></button>
                 <button class="desktop-icon" data-open-app="browser"><span class="icon" aria-hidden="true">🌐</span><span>Browser</span></button>
@@ -222,7 +222,7 @@
                 <button data-open-app="files">📁 &nbsp; Files</button>
                 <button data-open-app="notes">📝 &nbsp; Notes</button>
                 <button data-open-app="settings">⚙️ &nbsp; Settings</button>
-                <button data-open-app="admin">🛡️ &nbsp; Admin Panel</button>
+                <button data-open-app="overview">📊 &nbsp; System Overview</button>
                 <button data-open-app="calculator">🧮 &nbsp; Calculator</button>
                 <button data-open-app="calendar">📅 &nbsp; Calendar</button>
                 <button data-open-app="browser">🌐 &nbsp; Browser (demo)</button>
@@ -251,7 +251,7 @@
             <div class="app-grid">
                 <button class="app-tile" data-open-app="files"><span>📁</span><span>Files</span></button>
                 <button class="app-tile" data-open-app="notes"><span>📝</span><span>Notes</span></button>
-                <button class="app-tile" data-open-app="admin"><span>🛡️</span><span>Admin Panel</span></button>
+                <button class="app-tile" data-open-app="overview"><span>📊</span><span>System Overview</span></button>
                 <button class="app-tile" data-open-app="calculator"><span>🧮</span><span>Calculator</span></button>
                 <button class="app-tile" data-open-app="calendar"><span>📅</span><span>Calendar</span></button>
                 <button class="app-tile" data-open-app="browser"><span>🌐</span><span>Browser</span></button>
@@ -322,36 +322,10 @@
         <div class="monitor-reading"><span>Storage</span><strong>64% · sample</strong></div>
         <p class="admin-message">System data is not accessed by this browser preview.</p>
     </template>
-    <template data-app-content="admin">
-        <div class="admin-dashboard">
-            <div class="admin-toolbar">
-                <div>
-                    <h2>Admin Panel</h2>
-                    <p>Unlocked demo dashboard · Sample data only</p>
-                </div>
-                <button class="app-button" data-admin-action="refresh">↻ Refresh</button>
-            </div>
-            <div class="admin-stats">
-                <article class="admin-stat"><span>Demo users</span><strong data-user-count>3</strong></article>
-                <article class="admin-stat"><span>System health</span><strong class="status-good">● All systems normal</strong></article>
-                <article class="admin-stat"><span>Services online</span><strong>4 / 4</strong></article>
-            </div>
-            <div class="admin-users-heading">
-                <h3>Sample users</h3>
-                <button class="app-button" data-admin-action="add-user">＋ Add demo user</button>
-            </div>
-            <div class="admin-table-wrap">
-                <table class="admin-table">
-                    <thead><tr><th>Name</th><th>Role</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
-                    <tbody data-admin-users>
-                        <tr><td>Alex Morgan</td><td>Admin</td><td class="status-good">Active</td><td></td></tr>
-                        <tr><td>Sam Lee</td><td>Editor</td><td class="status-good">Active</td><td></td></tr>
-                        <tr><td>Jordan Kim</td><td>Viewer</td><td class="status-good">Active</td><td></td></tr>
-                    </tbody>
-                </table>
-            </div>
-            <p class="admin-message" data-admin-status aria-live="polite">No sign-in or lock is used in this demo.</p>
-        </div>
+    <template data-app-content="overview">
+        <h2>System Overview</h2>
+        <p>This browser preview has no access to production systems or real service health.</p>
+        <ul class="file-list"><li>Environment: local visual simulation</li><li>Authentication: not provided</li><li>Service checks: not performed</li></ul>
     </template>
     <template data-app-content="about">
         <h2>About DevX OS</h2>

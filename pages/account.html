@@ -86,7 +86,6 @@
             <div>
               <h3 id="menu-user-name">Guest</h3>
               <p id="menu-user-sub">Not signed in · device local</p>
-              <p id="menu-admin-badge" class="hidden"><span class="badge-admin">ADMIN</span> Unlimited AI enabled</p>
             </div>
           </div>
           <div class="menu-actions">
@@ -118,32 +117,29 @@
 
   <main>
     <section class="panel" id="account-section">
-      <h2>Device account (local, no cloud)</h2>
-      <p class="muted">Sign in or create a local account on this browser only. Data is stored in localStorage and never uploaded. Admin account: <strong>DeveloperHCR</strong> (unlimited AI access).</p>
+      <h2>Local browser profile</h2>
+      <p class="muted">This is a convenience profile stored on this device, not an account or authentication system. Do not enter passwords or sensitive information here. Administration is separately authenticated by the local service linked from About.</p>
       <div id="account-logged-out" class="grid-2">
         <form id="login-form" autocomplete="off">
-          <h3>Sign in</h3>
-          <div class="field"><label for="login-user">Username</label><input id="login-user" required placeholder="DeveloperHCR or your username" autocomplete="username"></div>
-          <div class="field"><label for="login-pass">Password</label><input id="login-pass" type="password" required autocomplete="current-password"></div>
+          <h3>Open saved profile</h3>
+          <div class="field"><label for="login-user">Profile name</label><input id="login-user" required placeholder="Your local profile name" autocomplete="off"></div>
           <div class="row">
-            <button class="pill-btn primary" type="submit">Sign in</button>
-            <button class="pill-btn" id="admin-quick-login" type="button">Sign in as Admin</button>
+            <button class="pill-btn primary" type="submit">Open profile</button>
           </div>
           <p id="login-msg" class="notice" aria-live="polite"></p>
           <div class="divider"></div>
-          <h3 style="font-size:.98rem;margin:.1rem 0 .4rem;">Continue with (local, no cloud)</h3>
-          <p class="notice" style="margin-top:0">Google-style options below are local/device demos only (no cloud, no real OAuth).</p>
+          <h3 style="font-size:.98rem;margin:.1rem 0 .4rem;">Quick profile</h3>
+          <p class="notice" style="margin-top:0">No sign-in or cloud account is created.</p>
           <div class="row">
-            <button class="pill-btn" id="google-local-login" type="button">Continue with Google (local)</button>
+            <button class="pill-btn" id="google-local-login" type="button">Create quick profile</button>
             <button class="pill-btn" id="guest-local-login" type="button">Continue as Guest (local)</button>
           </div>
         </form>
         <form id="signup-form" autocomplete="off">
-          <h3>Create local account</h3>
+          <h3>Create local profile</h3>
           <div class="field"><label for="signup-name">Display name</label><input id="signup-name" required maxlength="40"></div>
-          <div class="field"><label for="signup-user">Username</label><input id="signup-user" required maxlength="24" pattern="[A-Za-z0-9_\-]{3,24}" title="3-24 letters, numbers, _ or -"></div>
-          <div class="field"><label for="signup-pass">Password</label><input id="signup-pass" type="password" required minlength="4" autocomplete="new-password"></div>
-          <button class="pill-btn" type="submit">Create local account</button>
+          <div class="field"><label for="signup-user">Profile handle</label><input id="signup-user" required maxlength="24" pattern="[A-Za-z0-9_\-]{3,24}" title="3-24 letters, numbers, _ or -"></div>
+          <button class="pill-btn" type="submit">Save local profile</button>
           <p id="signup-msg" class="notice" aria-live="polite"></p>
         </form>
       </div>
@@ -151,33 +147,18 @@
         <div class="profile-row">
           <div class="avatar-lg" id="profile-avatar" aria-hidden="true">?</div>
           <div>
-            <p style="margin:0">Signed in as <strong id="current-user-name"></strong> (<span id="current-user-handle"></span>) <span id="current-admin-badge" class="badge-admin hidden">ADMIN</span></p>
-            <p class="notice" id="account-status-note" style="margin:.2rem 0 0">Local-only session. No cloud sync.</p>
+            <p style="margin:0">Local profile: <strong id="current-user-name"></strong> (<span id="current-user-handle"></span>)</p>
+            <p class="notice" id="account-status-note" style="margin:.2rem 0 0">Local browser profile only. No authentication or cloud sync.</p>
           </div>
         </div>
         <div class="panel" style="margin-top:.7rem;padding:.85rem;">
           <h3 style="margin:0 0 .45rem;font-size:1rem;color:var(--accent);">Profile picture (local)</h3>
-          <p class="notice" style="margin-top:0">Add or change your profile picture on this device only. It is saved in browser local storage (no cloud).</p>
+          <p class="notice" style="margin-top:0">Add or change a non-sensitive profile picture on this device only. Browser storage is not encrypted.</p>
           <div class="row" style="margin-top:.5rem;">
             <input id="profile-pic-input" type="file" accept="image/*" aria-label="Upload profile picture">
             <button class="pill-btn" id="remove-pic-btn" type="button">Remove picture</button>
           </div>
           <p id="profile-pic-msg" class="notice" aria-live="polite"></p>
-        </div>
-
-        <div id="admin-panel" class="admin-card hidden">
-          <h3>Admin options</h3>
-          <p class="muted">Admin account has unlimited AI searches and access to local engine controls.</p>
-          <ul class="muted" style="margin:.4rem 0 .6rem 1.1rem;">
-            <li>AI search: <strong>Unlimited</strong></li>
-            <li>Local users stored: <strong id="admin-user-count">0</strong></li>
-            <li>Engine: <strong>DeveloperHCR Engine (first page)</strong></li>
-          </ul>
-          <div class="row">
-            <button class="pill-btn" id="admin-reset-ai" type="button">Reset AI counter (local)</button>
-            <a class="pill-btn" href="search.html">Open Engine</a>
-          </div>
-          <p id="admin-msg" class="notice" aria-live="polite"></p>
         </div>
 
         <div class="panel" style="margin-top:.8rem;padding:.85rem;">
@@ -187,8 +168,8 @@
         </div>
 
         <div class="row" style="margin-top:.7rem;">
-          <button class="pill-btn" id="logout-btn" type="button">Sign out</button>
-          <button class="pill-btn" id="delete-account-btn" type="button">Delete local account</button>
+          <button class="pill-btn" id="logout-btn" type="button">Close profile</button>
+          <button class="pill-btn" id="delete-account-btn" type="button">Delete local profile</button>
         </div>
         <p id="account-msg" class="notice" aria-live="polite"></p>
       </div>
@@ -202,10 +183,7 @@
 
   <script>
   (function () {
-    const AI_LIMIT = 12;
-    const ADMIN_USER = 'developerhcr';
-    const ADMIN_PASS = '111999***';
-    const K = { theme:'developerhcr-engine-theme', settings:'developerhcr-engine-settings', users:'developerhcr-engine-users', session:'developerhcr-engine-session', aiUsed:'developerhcr-engine-ai-used', adminProfile:'developerhcr-engine-admin-profile' };
+    const K = { theme:'developerhcr-engine-theme', settings:'developerhcr-engine-settings', users:'developerhcr-engine-users', session:'developerhcr-engine-session' };
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const safeParse = (v, f) => { try { return v ? JSON.parse(v) : f; } catch { return f; } };
@@ -247,22 +225,22 @@
       document.body.style.background = p.grad;
     }
 
-    function isAdmin(session) { return !!(session && (session.username || '').toLowerCase() === ADMIN_USER && session.admin === true); }
-    function getUsers() { return read(K.users, []); }
-    function saveUsers(u) { write(K.users, u); }
+    function getUsers() { const users = read(K.users, []); return Array.isArray(users) ? users : []; }
+    function saveUsers(users) {
+      write(K.users, users.map(({ name, username, provider, avatar }) => ({ name, username, provider, avatar })));
+    }
     function getSession() { return read(K.session, null); }
-    function setSession(s) { if (s) { write(K.session, s); } else { try { localStorage.removeItem(K.session); } catch {} delCookie(K.session); } }
-    function getAdminProfile() { return read(K.adminProfile, {}); }
-    function saveAdminProfile(p) { write(K.adminProfile, Object.assign(getAdminProfile(), p)); }
+    function setSession(s) {
+      if (s) { write(K.session, { name:s.name, username:s.username, provider:s.provider || 'local-profile' }); }
+      else { try { localStorage.removeItem(K.session); } catch {} delCookie(K.session); }
+    }
     function getAvatarForSession(session) {
       if (!session) return '';
-      if (isAdmin(session)) return (getAdminProfile().avatar || '');
       const user = getUsers().find(u => (u.username||'').toLowerCase() === (session.username||'').toLowerCase());
       return (user && user.avatar) || '';
     }
     function setAvatarForSession(session, dataUrl) {
       if (!session) return;
-      if (isAdmin(session)) { saveAdminProfile({ avatar: dataUrl || '' }); return; }
       const users = getUsers();
       const idx = users.findIndex(u => (u.username||'').toLowerCase() === (session.username||'').toLowerCase());
       if (idx >= 0) { users[idx].avatar = dataUrl || ''; saveUsers(users); }
@@ -272,9 +250,6 @@
       if (avatar) { el.innerHTML = '<img src="' + avatar + '" alt="Profile picture">'; }
       else { el.textContent = fallbackText || '?'; }
     }
-
-    function getAiUsed() { const n = parseInt(localStorage.getItem(K.aiUsed) || '0', 10); return Number.isFinite(n) && n >= 0 ? n : 0; }
-    function setAiUsed(n) { localStorage.setItem(K.aiUsed, String(Math.max(0,n))); }
 
     function renderDeviceInfo() {
       const grid = $('device-info-grid');
@@ -296,31 +271,27 @@
       grid.innerHTML = items.map(([k,v]) => `<div class="device-item"><strong>${esc(k)}</strong><span>${esc(v)}</span></div>`).join('');
     }
 
+    saveUsers(getUsers());
+
     function renderAccount() {
       const session = getSession();
       const loggedIn = !!(session && session.username);
-      const admin = isAdmin(session);
       const avatar = getAvatarForSession(session);
       const fallback = loggedIn ? (session.name || session.username).trim().charAt(0).toUpperCase() : '?';
       $('account-logged-out').classList.toggle('hidden', loggedIn);
       $('account-logged-in').classList.toggle('hidden', !loggedIn);
-      $('admin-panel').classList.toggle('hidden', !(loggedIn && admin));
-      $('current-admin-badge').classList.toggle('hidden', !admin);
-      $('delete-account-btn').classList.toggle('hidden', admin);
       renderAvatarEl($('avatar-btn'), avatar, fallback);
       renderAvatarEl($('menu-avatar'), avatar, fallback);
       renderAvatarEl($('profile-avatar'), avatar, fallback);
       $('menu-user-name').textContent = loggedIn ? (session.name || session.username) : 'Guest';
       $('menu-user-sub').textContent = loggedIn ? ('@' + session.username + ' · device local') : 'Not signed in · device local';
-      $('menu-admin-badge').classList.toggle('hidden', !admin);
       $('menu-signout').classList.toggle('hidden', !loggedIn);
       const picInput = $('profile-pic-input'); if (picInput) picInput.disabled = !loggedIn;
       const removePic = $('remove-pic-btn'); if (removePic) removePic.disabled = !loggedIn || !avatar;
       if (loggedIn) {
         $('current-user-name').textContent = session.name || session.username;
         $('current-user-handle').textContent = '@' + session.username;
-        $('account-status-note').textContent = admin ? 'Admin session active on this device. AI searches are unlimited.' : 'Local-only session. No cloud sync.';
-        $('admin-user-count').textContent = String(getUsers().length);
+        $('account-status-note').textContent = 'Local browser profile only. No authentication or cloud sync.';
         renderDeviceInfo();
       }
     }
@@ -332,36 +303,28 @@
 
     $('login-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      const usernameRaw = $('login-user').value.trim();
-      const username = usernameRaw.toLowerCase();
-      const pass = $('login-pass').value.trimEnd();
-      if (username === ADMIN_USER && (pass === ADMIN_PASS || $('login-pass').value === ADMIN_PASS)) {
-        setSession({ name:'DeveloperHCR', username:'DeveloperHCR', admin:true });
-        $('login-msg').textContent = 'Admin signed in. Unlimited AI enabled on this device.'; $('login-msg').className='notice success';
-        $('login-form').reset(); renderAccount(); return;
-      }
-      const user = getUsers().find(u => (u.username || '').toLowerCase() === username && (u.pass === pass || u.pass === $('login-pass').value));
-      if (!user) { $('login-msg').textContent = 'Invalid username or password for this device.'; $('login-msg').className='notice danger'; return; }
-      setSession({ name:user.name, username:user.username, admin:false, provider: user.provider || 'local' });
-      $('login-msg').textContent = 'Signed in locally.'; $('login-msg').className='notice success';
+      const username = $('login-user').value.trim().toLowerCase();
+      const user = getUsers().find((profile) => (profile.username || '').toLowerCase() === username);
+      if (!user) { $('login-msg').textContent = 'No matching local profile. Create one below.'; $('login-msg').className='notice danger'; return; }
+      setSession({ name:user.name, username:user.username, provider:user.provider || 'local-profile' });
+      $('login-msg').textContent = 'Local profile opened. This does not authenticate or protect data.'; $('login-msg').className='notice success';
       $('login-form').reset(); renderAccount();
     });
-    $('admin-quick-login').addEventListener('click', () => { $('login-user').value = 'DeveloperHCR'; $('login-pass').value = ADMIN_PASS; $('login-form').requestSubmit(); });
 
     $('google-local-login').addEventListener('click', () => {
-      const name = (prompt('Continue with Google (local demo, no cloud). Enter display name or email to save on this device:', 'Google User') || '').trim() || 'Google User';
+      const name = (prompt('Enter a display name for a local browser profile:', 'Local profile') || '').trim() || 'Local profile';
       const base = name.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,16) || 'google_user';
       const username = base + '_local';
       const users = getUsers();
       let user = users.find(u => (u.username||'').toLowerCase() === username);
-      if (!user) { user = { name, username, pass: 'google-local-demo', provider: 'google-local' }; users.push(user); saveUsers(users); }
-      else { user.name = name; user.provider = 'google-local'; saveUsers(users); }
-      setSession({ name: user.name, username: user.username, admin:false, provider:'google-local' });
-      $('login-msg').textContent = 'Signed in with Google-style local profile (no cloud).'; $('login-msg').className='notice success';
+      if (!user) { user = { name, username, provider: 'local-profile' }; users.push(user); saveUsers(users); }
+      else { user.name = name; user.provider = 'local-profile'; saveUsers(users); }
+      setSession({ name: user.name, username: user.username, provider:'local-profile' });
+      $('login-msg').textContent = 'Local browser profile created. This is not a Google sign-in.'; $('login-msg').className = 'notice success';
       renderAccount();
     });
     $('guest-local-login').addEventListener('click', () => {
-      setSession({ name:'Guest', username:'guest_local', admin:false, provider:'guest' });
+      setSession({ name:'Guest', username:'guest_local', provider:'guest' });
       $('login-msg').textContent = 'Continuing as guest on this device (local only).'; $('login-msg').className='notice success';
       renderAccount();
     });
@@ -371,24 +334,21 @@
       const name = $('signup-name').value.trim();
       const username = $('signup-user').value.trim();
       const lower = username.toLowerCase();
-      const pass = $('signup-pass').value;
-      if (lower === ADMIN_USER) { $('signup-msg').textContent = 'This username is reserved for admin sign-in.'; $('signup-msg').className='notice danger'; return; }
       const users = getUsers();
       if (users.find(u => (u.username||'').toLowerCase() === lower)) { $('signup-msg').textContent = 'That username already exists on this device.'; $('signup-msg').className='notice danger'; return; }
-      users.push({ name, username, pass });
-      saveUsers(users); setSession({ name, username, admin:false });
-      $('signup-msg').textContent = 'Local account created. You are signed in on this device.'; $('signup-msg').className='notice success';
+      users.push({ name, username, provider:'local-profile' });
+      saveUsers(users); setSession({ name, username, provider:'local-profile' });
+      $('signup-msg').textContent = 'Local profile saved. This does not create an account or protect data.'; $('signup-msg').className='notice success';
       $('signup-form').reset(); renderAccount();
     });
 
     $('logout-btn').addEventListener('click', () => { setSession(null); renderAccount(); });
     $('delete-account-btn').addEventListener('click', () => {
-      const s=getSession(); if(!s || isAdmin(s)) return;
+      const s=getSession(); if(!s) return;
       saveUsers(getUsers().filter(u => (u.username||'').toLowerCase() !== (s.username||'').toLowerCase()));
       setSession(null); renderAccount();
       const msg = $('account-msg'); if (msg) { msg.textContent='Local account deleted from this browser.'; msg.className='notice success'; }
     });
-    $('admin-reset-ai').addEventListener('click', () => { setAiUsed(0); const msg=$('admin-msg'); if (msg) { msg.textContent='AI search counter reset locally.'; msg.className='notice success'; } });
 
     function toProfileDataUrl(file) {
       return new Promise((resolve, reject) => {

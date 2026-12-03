@@ -70,7 +70,6 @@ sharedStyles.textContent = `
     background: rgba(255, 255, 255, 0.94);
     border-color: var(--border);
   }
-  body.light-mode .status-pill { background: rgba(255, 255, 255, 0.92); }
   body.light-mode .admin-dashboard[open] { background: #ffffff; color: var(--text); }
   body.light-mode .admin-status-card { background: rgba(8, 127, 157, 0.05); border-color: var(--border); }
   body.light-mode .admin-warning { background: rgba(166, 83, 8, 0.07); }
@@ -169,35 +168,6 @@ sharedStyles.textContent = `
   .reveal-card.visible {
     opacity: 1;
     transform: translateY(0);
-  }
-
-  .status-pill {
-    position: fixed;
-    right: 1.25rem;
-    bottom: 1.25rem;
-    z-index: 20;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 0.8rem;
-    border-radius: 999px;
-    background: rgba(7, 19, 31, 0.82);
-    border: 1px solid rgba(103, 232, 249, 0.24);
-    color: var(--text, #eef6ff);
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    box-shadow: 0 14px 28px rgba(2, 8, 12, 0.35);
-    backdrop-filter: blur(12px);
-  }
-
-  .status-pill::before {
-    content: "";
-    width: 0.55rem;
-    height: 0.55rem;
-    border-radius: 50%;
-    background: #34d399;
-    box-shadow: 0 0 12px rgba(52, 211, 153, 0.9);
   }
 
   .repo-updates { margin-top: 1.5rem; }
@@ -383,35 +353,10 @@ if ('IntersectionObserver' in window) {
   revealTargets.forEach((card) => card.classList.add('visible'));
 }
 
-const statusPill = document.createElement('div');
-statusPill.className = 'status-pill';
-statusPill.textContent = 'system online';
-document.body.appendChild(statusPill);
-
-const secretSequence = 'devhcr';
-let secretInput = '';
-const activateSecretMode = () => {
-  document.body.classList.add('secret-mode');
-  const secretIndicator = document.getElementById('secret-indicator');
-  if (secretIndicator) {
-    secretIndicator.textContent = 'stealth mode active';
-  }
-  if (statusPill) {
-    statusPill.textContent = 'stealth mode';
-    statusPill.style.borderColor = 'rgba(103, 232, 249, 0.48)';
-  }
-  if (console && console.info) {
-    console.info('DeveloperHCR stealth mode enabled. Hidden mode is active.');
-  }
-};
-
-document.addEventListener('keydown', (event) => {
-  secretInput += event.key.toLowerCase();
-  if (secretInput.length > secretSequence.length) {
-    secretInput = secretInput.slice(-secretSequence.length);
-  }
-  if (secretInput === secretSequence) {
-    activateSecretMode();
-    secretInput = '';
-  }
-});
+if (!document.querySelector('script[src*="platform.js"]')) {
+  const platformScript = document.createElement('script');
+  platformScript.src = document.querySelector('script[src*="main.js"]')?.src
+    ? new URL('./platform.js', document.querySelector('script[src*="main.js"]').src).href
+    : '../js/platform.js';
+  document.body.appendChild(platformScript);
+}

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07131f">
+  <title>DevX Billing | DeveloperHCR</title>
+  <style>
+    :root{color-scheme:dark;--bg:#07131f;--panel:#0c1a29;--text:#eef6ff;--muted:#a9bdce;--line:#294158;--accent:#67e8f9}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    button,input{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:9px;padding:.65rem .85rem;color:var(--text);background:#102235}
+    button:hover{border-color:var(--accent)}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+    a{color:var(--accent)}.top{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.8rem 1rem;border-bottom:1px solid var(--line);background:rgba(7,19,31,.94)}
+    main{width:min(1320px,calc(100% - 2rem));margin:auto;padding:1.2rem 0 4rem}.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(290px,.85fr);gap:1rem;align-items:start}
+    .panel{min-width:0;border:1px solid var(--line);border-radius:16px;padding:clamp(1rem,2vw,1.4rem);background:var(--panel)}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+    .field{display:grid;gap:.35rem;min-width:0}.field input,.field select,.product-input{width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;padding:.65rem;background:#102235;color:var(--text)}
+    .field select{color-scheme:dark}
+    .table-wrap{overflow-x:auto;margin:.8rem 0}table{width:100%;min-width:720px;border-collapse:collapse}th,td{padding:.5rem;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted);font-size:.9rem}
+    .product-input{min-width:68px}.product-input.name{min-width:140px}.remove-row{padding:.4rem .55rem}.actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1rem}
+    .totals{margin:1rem 0}.totals div{display:flex;justify-content:space-between;gap:1rem;padding:.4rem 0;border-bottom:1px solid var(--line)}.totals .grand{font-size:1.15rem;font-weight:700}
+    .notice{color:var(--muted)}.status{min-height:1.5em;color:var(--muted)}.preview{margin-top:1rem;padding:1rem;border:1px dashed var(--line);border-radius:12px;background:#081522}
+    .preview h3{margin:.2rem 0}.preview table{min-width:0}.preview td:last-child,.preview th:last-child{text-align:right}
+    .exit-control{display:none;position:fixed;top:.75rem;left:.75rem;z-index:5;box-shadow:0 6px 24px #0008}
+    body.fullscreen-billing .exit-control{display:block}body.fullscreen-billing main{width:min(1500px,calc(100% - 2rem))}
+    @media(max-width:850px){.layout{grid-template-columns:1fr}}
+    @media(max-width:520px){main{width:calc(100% - 1rem);padding-top:.6rem}.fields{grid-template-columns:1fr}.top{align-items:flex-start}}
+    @media print{body{background:#fff;color:#111}.top,.actions,.exit-control,#add,#new-invoice,#message,#saved-invoice-field,#load-selected,.notice{display:none!important}main{width:100%;padding:0}.layout{display:block}.panel,.preview{background:#fff;color:#111;border:0;padding:.4rem}.preview{border-top:1px solid #444;margin-top:1rem}input{border:0!important;padding:0!important;background:transparent!important;color:#111!important}table{min-width:0}th,td{border-color:#ccc}}
+  </style>
+</head>
+<body>
+  <header class="top"><strong>DevX Billing</strong><button id="enterfs" type="button">FULLSCREEN</button></header>
+  <button id="exitfs" class="exit-control" type="button" aria-label="Exit fullscreen billing mode">EXIT FULLSCREEN</button>
+  <main>
+    <h1>Invoice workspace</h1>
+    <p id="message" class="status" role="status" aria-live="polite">Invoices are saved in this browser only. Avoid storing real customer or payment details on shared devices.</p>
+    <div class="layout">
+      <section class="panel" aria-labelledby="invoice-heading">
+        <h2 id="invoice-heading">Shop and customer</h2>
+        <div class="fields">
+          <div class="field"><label for="shop">Shop name</label><input id="shop" maxlength="120" value="DeveloperHCR Store"></div>
+          <div class="field"><label for="customer">Customer</label><input id="customer" maxlength="120"></div>
+          <div class="field"><label for="invoice">Invoice number</label><input id="invoice" readonly></div>
+          <div class="field"><label for="date">Date</label><input id="date" type="date"></div>
+        </div>
+        <h2>Products</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col">Price</th><th scope="col">Discount amount (line)</th><th scope="col">Tax %</th><th scope="col">Line total</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <button id="add" type="button">Add product</button>
+        <button id="new-invoice" type="button">New invoice</button>
+      </section>
+      <aside class="panel" aria-labelledby="preview-heading">
+        <h2 id="preview-heading">Invoice preview</h2>
+        <div class="totals">
+          <div><span>Subtotal</span><strong id="subtotal">0.00</strong></div>
+          <div><span>Discount</span><strong id="discount">0.00</strong></div>
+          <div><span>Tax</span><strong id="tax">0.00</strong></div>
+          <div class="grand"><span>Total</span><strong id="total">0.00</strong></div>
+        </div>
+        <div class="field"><label for="received">Amount received</label><input id="received" type="number" min="0" step="0.01" value="0"></div>
+        <div class="totals">
+          <div><span>Remaining</span><strong id="remaining">0.00</strong></div>
+          <div><span>Change</span><strong id="change">0.00</strong></div>
+        </div>
+        <div class="actions">
+          <button id="save" type="button">Save invoice</button>
+          <button id="print" type="button">Print invoice</button>
+          <button id="export" type="button">Export invoice</button>
+          <button id="backup" type="button">Download backup</button>
+          <button id="restore-last" type="button">Load last saved invoice</button>
+          <button id="restore" type="button">Restore backup file</button>
+          <input id="restore-file" type="file" accept="application/json,.json" hidden>
+        </div>
+        <div class="field" id="saved-invoice-field" style="margin-top:1rem"><label for="saved-invoices">Saved invoices in this browser</label><select id="saved-invoices"></select></div>
+        <button id="load-selected" type="button">Load selected invoice</button>
+        <p class="notice">The list and invoice contents are local to this browser. Export a backup before clearing site data or changing devices.</p>
+        <section class="preview" aria-label="Printable invoice details">
+          <h3 id="preview-shop">DeveloperHCR Store</h3>
+          <p>Invoice <span id="preview-number"></span> · <span id="preview-date"></span></p>
+          <p>Customer: <span id="preview-customer">—</span></p>
+          <div class="table-wrap"><table><thead><tr><th>Item</th><th>Qty</th><th>Line total</th></tr></thead><tbody id="preview-rows"></tbody></table></div>
+          <p class="grand">Total: <strong id="preview-total">0.00</strong></p>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <script src="../js/platform.js"></script>
+  <script src="../js/billing.js"></script>
+</body>
+</html>

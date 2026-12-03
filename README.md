@@ -21,37 +21,44 @@ DeveloperHCR focuses on practical software and accessible digital experiences wi
 - Premium responsive web design and product storytelling
 - Productivity tools and software experimentation
 
-The website includes thoughtfully layered visual enhancements, subtle motion effects, and a hidden stealth-mode cue for a more premium feel without compromising clarity or accessibility.
+The website includes responsive project pages, a local-first search interface, defensive browser tools, and an installable offline shell. Static hosting does not provide authenticated cloud accounts, AI services, or server control.
 
 ## Website
 
-The site is a static HTML and JavaScript project. Styles are embedded in the HTML pages so GitHub Pages can serve the site without a build step or external CSS files. The root GitHub Pages URL opens the DeveloperHCR Engine first, with the main home content available from the top navigation.
+The site is a static HTML and JavaScript project served by GitHub Pages. The root URL opens the DeveloperHCR platform home. No build step or package installation is required.
 
 | Page | What it contains |
 | --- | --- |
-| Engine (default landing, first page) | DeveloperHCR Engine at `pages/search.html` with **unlimited** web search and full-screen results shown on the website (no other tab), on-device AI limited to **12 searches per browser** (unlimited for admin), multi-style themes, Chrome/Google-style local login/signup (no cloud), profile picture, device/CPU info, cookies/local extensions, top navigation and quick links to all inner and outer websites, and live commit/stats display |
-| Home | DeveloperHCR introduction, featured projects, GitHub stars, commits applied, repository/latest update snapshot, and demo links |
-| Projects | HCRAPP, DevX OS, and DevX Billing summaries, tags, release links, a DevX OS browser preview, and a sandboxed DevX Billing preview |
+| Home | DeveloperHCR platform dashboard, featured projects, engine/tools/download/documentation links, and a real local-service health check |
+| Engine | External web search with Private Session and no local history by default; local answer snippets are not a cloud AI service |
+| Projects | HCRAPP, DevX OS, DevX Billing, and Engine project details, release links, and demos |
+| Tools | Browser-local creative, system, and defensive security utilities, including local JSON, URL, hash, and regex tools |
+| Gallery | Filterable published artwork with an accessible image viewer; project screenshots appear when supplied |
+| DevX Billing | Local invoice workspace with browser-only saving, export/import, print, and fullscreen support |
 | Contact | Email, public location, Google Map, and a message form that opens a prefilled email in the visitor's email app |
-| Downloads | Link to the official DevX OS 3.0 stable APK release |
-| About, Services, AI & API, Documentation, Gallery | Company and product information; About includes a browser-local demo status dashboard and repository/latest update snapshot |
+| Downloads | Direct links to official release assets with version/platform information; no client-side password gate |
+| Settings, Status, Changelog, About, Services, AI & API, Documentation, Gallery | Local preferences, in-browser resource checks, release notes, and company/project information |
 | Privacy, Terms | Website privacy and usage information |
 
 The site supports English, Hindi, and Hinglish. Navigation, language selection, page-view badge display, and copyright year use lightweight JavaScript.
 
+Tools process input in the browser by default. The header checker sends a browser `HEAD` request only after the user enters a URL, and QR generation sends its text to the named external QR service only after explicit opt-in. Browser CORS and network policies are not bypassed.
+
 The contact form uses a `mail to:` link to open the visitor's configured email app with the message addressed to `developerhcr@gmail.com`. The visitor must review and send the email; the website itself does not transmit or store form submissions.
 
-The About page's admin dashboard offers an expanded view, checks whether the static status page responds, and provides quick links to published pages. GitHub Pages hosts the site, so a personal PC does not need to stay on; if you run a separate local server on your computer, keep that computer on while serving the local site. The dashboard password is stored only in the current browser and is not server-side authentication; the static site does not provide a backend API or machine-level server monitoring.
+The About page links to an optional, separate localhost management service. GitHub Pages cannot control a user's computer. The local service now fails closed until an administrator configures a server-side password; the password is hashed locally and is never placed in the website or browser storage.
 
-The DeveloperHCR Engine (default first page) provides unlimited web search with full-screen results displayed on the website (no other tab) using embedded web result views and on-page result tools. Its on-device AI mode is limited to 12 searches per browser profile (unlimited for the admin account when signed in locally). The engine includes multiple website styles, full-screen search mode, Chrome/Google-style local login/signup (no cloud), local profile picture support, device/CPU/browser information shown on-device, local cookies/extensions, and quick access to inner website pages and outer websites. AI mode, settings, login/signup, profile, and AI search quota are stored locally in the browser (localStorage/cookies) with no cloud account or server-side storage.
+Private Session is enabled by default and prevents the Engine from saving search queries locally. Search requests still go to the selected external provider, which may process them. The Account page is a convenience profile only, not a login or authentication system. Local preferences may be stored in browser storage; passwords and API secrets are not.
 
 ### DevX OS browser demo
 
-The DevX OS browser demo is an interactive website simulation of the desktop interface, with Files, Notes, Settings, an unlocked Admin Panel, Calculator, Calendar, a local-only sample Browser, a simulated safe Terminal, a sample System Monitor, and About apps. The Admin Panel needs no login and only changes in-memory sample data. The demo is not the Android application or a real operating system; nothing is persisted or sent, and system resources are not accessed. The Android release remains available from the [DevX OS stable release](https://github.com/DeveloperHCR/HCRAPP/releases/tag/DevXOS-3.0(stable)).
+The DevX OS browser demo is an interactive website simulation with Files, Notes, Settings, a sample System Overview, Calculator, Calendar, a local-only sample Browser, a simulated safe Terminal, a sample System Monitor, and About. It is not the Android application or a real operating system; nothing is persisted or sent, and system resources are not accessed. The Android release remains available from the [DevX OS stable release](https://github.com/DeveloperHCR/HCRAPP/releases/tag/DevXOS-3.0(stable)).
 
 ### DevX Billing demo safety
 
-The embedded demo is served from the separate [DevX_Billing repository](https://github.com/DeveloperHCR/DevX_Billing). The embedded preview is sandboxed and does not persist data. The standalone app stores business records and configured AI credentials in browser local storage. Both projects use the `developerhcr.github.io` origin, so this storage is shared with other pages on that origin. Use sample information only; never enter real customer, invoice, payment, or API-key data.
+The HCRAPP invoice workspace (`pages/devx-billing.html`) saves invoices only in browser storage when you select **Save invoice**; use export/backup to keep a separate copy. It does not send invoices to a server. Browser storage is not encrypted and is available to pages on the same origin, so avoid real customer or payment information on shared devices.
+
+The separate [DevX_Billing repository](https://github.com/DeveloperHCR/DevX_Billing) also publishes a hosted demo. It is a different application with its own behavior and privacy details; review that project's source before entering any data. Do not assume the separate demo and this local HCRAPP workspace share the same features or storage guarantees.
 
 ### Stars, views, and commits
 
@@ -97,7 +104,7 @@ On startup, `termux.py` shows a professional centered terminal interface, comple
 - `DeveloperHCR™`
 - `First Time Setup`
 - `Name: USER`
-- `Password: NOT REQUIRED / configurable`
+- `Admin password: must be configured before access`
 - `Local Server: http://127.0.0.1:3383`
 - `Admin: Protected`
 
@@ -115,17 +122,18 @@ python3 termux.py --name "USER" --port 3383
 
 #### Local service (`pages/notinwebsite/local.py`)
 
-The local service provides the localhost admin/setup dashboard and API used by the Termux flow and the About page admin entry.
+The local service provides an optional localhost-only admin/setup dashboard and API. It is a separate developer/deployment option, not part of the hosted site's runtime.
 
 ```bash
 python3 pages/notinwebsite/local.py --host 127.0.0.1 --port 3383
 python3 pages/notinwebsite/local.py --status
+python3 pages/notinwebsite/local.py --set-admin-password
 ```
 
 - Bind address is enforced as localhost-only for admin safety.
-- Admin authentication is validated server-side by the local service.
-- Admin password is **configurable** and **not required by default**; configure it locally via the Local Setup dashboard or environment (`HCRAPP_ADMIN_PASSWORD`) as needed. Passwords/secrets are stored locally (hashed in local config/state), not in README or public GitHub Pages files.
-- The About page (`pages/about.html`) includes an **ADMIN** section at the bottom that opens a protected local setup flow after successful local authentication (when the local service is running).
+- Admin authentication is validated server-side by the local service. It fails closed until an admin password is configured; no public/default password is shipped.
+- Configure the password interactively on the developer machine before starting the service. It must be at least 12 characters and is stored locally as a salted PBKDF2 hash. Disabling authentication is not supported.
+- The About page (`pages/about.html`) links to the local admin login. No password is embedded in the page or persisted in browser storage.
 - Local runtime/config/state files are stored under user config/state directories (for example under `$XDG_CONFIG_HOME` / `$XDG_STATE_HOME` or `~/.config` / `~/.local/state`).
 
 ## Deployment

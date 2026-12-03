@@ -41,7 +41,8 @@
     if (info.ok) {
       const req = info.data && info.data.admin_password_required;
       if (req === false) {
-        setStatus('Local service detected. Password is not required by default (configurable). Click Open to continue.', false);
+        setStatus('Admin access remains locked: the local service is not configured to require a password. Configure authentication on the developer machine before continuing.', true);
+        return;
       } else {
         setStatus('Local service detected. Enter admin password to open Local Setup.', false);
       }

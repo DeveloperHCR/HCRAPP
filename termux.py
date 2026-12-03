@@ -149,25 +149,23 @@ def save_termux_config(cfg: Dict[str, Any]) -> None:
 
 
 def ensure_local_admin_config() -> None:
-    """Ensure local admin config exists (password configurable, not required by default)."""
+    """Ensure local admin config exists and fails closed until a password is configured."""
     path = get_local_admin_path()
     data = _load_json(path, None)
-    if isinstance(data, dict) and "password_required" in data:
+    if isinstance(data, dict) and data.get("password_required") is True:
         return
-    # Migrate/initialize: no hard-coded production password. Default = not required.
     if isinstance(data, dict) and data.get("password_hash") and data.get("salt"):
-        # Preserve existing configured password state.
-        data.setdefault("password_required", True)
+        data["password_required"] = True
         data.setdefault("updated_at", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
         _safe_write_json(path, data)
         return
     init = {
-        "password_required": False,
+        "password_required": True,
         "salt": "",
         "password_hash": "",
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "note": "Admin password is configurable. Set it from Local Setup if needed.",
+        "note": "Set an admin password with python3 pages/notinwebsite/local.py --set-admin-password.",
     }
     _safe_write_json(path, init)
 
@@ -369,7 +367,7 @@ def render_interface(
         ui.bold("First Time Setup"),
         "",
         f"Name: {name}",
-        "Password: NOT REQUIRED / configurable",
+        "Admin password: must be configured before access",
         "",
         f"Local Server: {url}",
         "Admin: Protected",
