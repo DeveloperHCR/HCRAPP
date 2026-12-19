@@ -851,13 +851,43 @@
       return { html: `<h3>On-device AI answer</h3><p>I can help with greetings, DeveloperHCR info, downloads, finding apps/games, and basic website safety checks. I don't have a specific local match for "<strong>${esc(raw)}</strong>".</p><ul><li><a href="${webUrl}" target="_blank" rel="noreferrer">Search on Google (unlimited)</a></li><li><a href="documentation.html">Guide</a></li><li><a href="home.html">Home</a></li><li><a href="downloads.html">Downloads</a></li><li><a href="projects.html">Projects</a></li></ul><p class="muted">Local answer generated on your device (no cloud).</p>` };
     }
 
+    function renderAiHtml(container, html) {
+      const parsed = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html');
+      const allowed = new Set(['H3', 'P', 'STRONG', 'UL', 'LI', 'A', 'BR']);
+      const fragment = document.createDocumentFragment();
+
+      const copyNode = (source) => {
+        if (source.nodeType === Node.TEXT_NODE) return document.createTextNode(source.textContent || '');
+        if (source.nodeType !== Node.ELEMENT_NODE || !allowed.has(source.tagName)) return null;
+        const element = document.createElement(source.tagName.toLowerCase());
+        if (source.tagName === 'A') {
+          const href = source.getAttribute('href') || '';
+          const safe = /^(https?:\/\/|mailto:)/i.test(href) || (/^[a-z0-9_.\-\/?#=&%:+]+$/i.test(href) && !href.includes(':'));
+          if (safe) element.setAttribute('href', href);
+          if (source.getAttribute('target') === '_blank') element.setAttribute('target', '_blank');
+          if (source.getAttribute('rel')) element.setAttribute('rel', 'noreferrer');
+        }
+        Array.from(source.childNodes).forEach((child) => {
+          const copy = copyNode(child);
+          if (copy) element.append(copy);
+        });
+        return element;
+      };
+
+      Array.from(parsed.body.childNodes).forEach((child) => {
+        const copy = copyNode(child);
+        if (copy) fragment.append(copy);
+      });
+      container.replaceChildren(fragment);
+    }
+
     $('ai-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const q = $('ai-query').value.trim(); if (!q) return;
       setAiUsed(getAiUsed() + 1);
       refreshAiUi();
       const box = $('ai-result');
-      box.innerHTML = aiResponse(q).html;
+      renderAiHtml(box, aiResponse(q).html);
       box.classList.remove('hidden');
     });
 
@@ -896,9 +926,13 @@
     applySettings(); refreshAiUi(); renderAccount(); renderExtensions(); applyExtensions();
 
     const updateCountdown = document.getElementById('engine-update-countdown');
-    const updateTarget = Date.UTC(2027,4,1,0,0,0);
+    const updateTarget = Date.UTC(2026,0,5,0,0,0);
     function renderUpdateCountdown(){
       const remaining = Math.max(0, updateTarget - Date.now());
+      if (!remaining) {
+        updateCountdown.textContent = 'Full update: target reached';
+        return;
+      }
       const days = Math.floor(remaining / 86400000);
       const hours = Math.floor((remaining % 86400000) / 3600000);
       updateCountdown.textContent = 'Full update: ' + days + 'd ' + hours + 'h';

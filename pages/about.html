@@ -419,11 +419,11 @@ body.light-mode .update-ribbon{background:linear-gradient(90deg,#e8f8ff,#f1ebff 
 <body>
     <aside class="update-ribbon" aria-label="Full update countdown">
         <div class="update-ribbon-inner">
-            <strong>Full update: 1 May 2027</strong>
+            <strong>Full update: 5 Jan 2026</strong>
             <span class="countdown-time" id="full-update-countdown">Calculating…</span>
             <button class="details-toggle" id="update-details-toggle" type="button" aria-expanded="false">More details</button>
         </div>
-        <div class="update-details" id="update-details">The countdown targets 1 May 2027 at 00:00 UTC. Features may ship progressively; this target is an estimate, not a guaranteed release date.</div>
+        <div class="update-details" id="update-details">The full update target was 5 Jan 2026 at 00:00 UTC. Features may ship progressively.</div>
     </aside>
     <header class="site-header">
         <div class="nav-container">
@@ -703,8 +703,8 @@ body.light-mode .update-ribbon{background:linear-gradient(90deg,#e8f8ff,#f1ebff 
     </script>
     <script>
       (function(){
-        var target = Date.UTC(2027,4,1,0,0,0), countdown=document.getElementById('full-update-countdown');
-        function tick(){var r=Math.max(0,target-Date.now()),d=Math.floor(r/864e5),h=Math.floor(r%864e5/36e5),m=Math.floor(r%36e5/6e4),s=Math.floor(r%6e4/1000);countdown.textContent=d+'d '+h+'h '+m+'m '+s+'s';var nav=document.getElementById('about-update-countdown');if(nav)nav.textContent='Update: '+d+'d '+h+'h '+m+'m';}
+        var target = Date.UTC(2026,0,5,0,0,0), countdown=document.getElementById('full-update-countdown');
+        function tick(){var r=Math.max(0,target-Date.now());if(!r){countdown.textContent='Update target reached';var nav=document.getElementById('about-update-countdown');if(nav)nav.textContent='Update: completed';return;}var d=Math.floor(r/864e5),h=Math.floor(r%864e5/36e5),m=Math.floor(r%36e5/6e4),s=Math.floor(r%6e4/1000);countdown.textContent=d+'d '+h+'h '+m+'m '+s+'s';var nav=document.getElementById('about-update-countdown');if(nav)nav.textContent='Update: '+d+'d '+h+'h '+m+'m';}
         tick();setInterval(tick,1000);
         var toggle=document.getElementById('update-details-toggle'),details=document.getElementById('update-details');
         toggle.addEventListener('click',function(){var open=details.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));});

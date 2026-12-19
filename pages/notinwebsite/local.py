@@ -994,8 +994,9 @@ def _restore_backup(backup_id: str) -> Dict[str, Any]:
     safe_id = "".join(ch for ch in (backup_id or "") if ch.isalnum() or ch in ("T", "Z", "-", "_"))
     if not safe_id:
         return {"ok": False, "error": "Invalid backup id"}
-    src = get_backup_dir() / safe_id
-    if not src.exists() or not src.is_dir():
+    base = get_backup_dir().resolve()
+    src = (base / safe_id).resolve()
+    if src.parent != base or not src.exists() or not src.is_dir():
         return {"ok": False, "error": "Backup not found"}
     restored = []
     mapping = {
@@ -1004,7 +1005,9 @@ def _restore_backup(backup_id: str) -> Dict[str, Any]:
         "plugins.json": get_plugins_path(),
     }
     for name, dest in mapping.items():
-        s = src / name
+        s = (src / name).resolve()
+        if s.parent != src or not s.is_file():
+            continue
         if s.exists():
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(s, dest)
