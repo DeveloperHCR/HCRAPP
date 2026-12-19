@@ -599,8 +599,10 @@ textarea { min-height: 130px; resize: vertical; }
         <div class="container">
             <section class="panel glass-panel">
                 <h2 id="admin-access-title">Admin Access</h2>
-                <p class="muted"><strong>ADMIN AREA — NOT CONFIGURED</strong></p>
-                <p class="muted admin-warning">A production admin service with server-side authentication is not configured for this hosted website. No password is requested or sent from this page.</p>
+                <p class="muted"><strong>HOSTED ADMIN AREA — NOT CONFIGURED</strong></p>
+                <p class="muted admin-warning">GitHub Pages cannot securely provide authenticated admin controls. Use the separate localhost DeveloperHCR Local Setup Dashboard for server-side authentication and administration.</p>
+                <p><a class="btn btn-secondary" href="http://127.0.0.1:3383/admin">Open Local Setup Dashboard</a></p>
+                <p class="small muted">The dashboard is available only when <code>python3 termux.py</code> or the local service is running on this device.</p>
             </section>
         </div>
     </section>

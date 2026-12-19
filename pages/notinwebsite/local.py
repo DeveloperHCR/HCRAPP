@@ -27,6 +27,8 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.error
+import urllib.request
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from http import HTTPStatus
@@ -34,7 +36,7 @@ from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, quote, urlparse
 
 
 APP_NAME = "DeveloperHCR Local Service"
@@ -570,6 +572,44 @@ def get_status_payload(include_cpu_sample: bool = True) -> Dict[str, Any]:
     return payload
 
 
+def _gemini_status() -> Dict[str, Any]:
+    key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+    return {
+        "ok": True,
+        "configured": bool(key),
+        "provider": "Google Gemini",
+        "model": "gemini-2.5-flash",
+        "key_environment": "GEMINI_API_KEY" if os.environ.get("GEMINI_API_KEY") else ("GOOGLE_API_KEY" if os.environ.get("GOOGLE_API_KEY") else None),
+        "instruction": "Set GEMINI_API_KEY in the local service environment, restart the service, then run the connection test.",
+    }
+
+
+def _gemini_test() -> Dict[str, Any]:
+    key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+    status = _gemini_status()
+    if not key:
+        return {"ok": False, "configured": False, "error": "Gemini API key is not configured in this local service environment."}
+    url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+    body = json.dumps({
+        "contents": [{"parts": [{"text": "Reply with exactly: DeveloperHCR Gemini connection OK"}]}],
+    }).encode("utf-8")
+    request = urllib.request.Request(url + "?key=" + quote(key, safe=""), data=body, headers={"Content-Type": "application/json"}, method="POST")
+    try:
+        with urllib.request.urlopen(request, timeout=15) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+        text = ""
+        for candidate in payload.get("candidates") or []:
+            for part in ((candidate.get("content") or {}).get("parts") or []):
+                if isinstance(part.get("text"), str):
+                    text += part["text"]
+        return {"ok": True, "configured": True, "provider": status["provider"], "model": status["model"], "response": text.strip()}
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", "replace")[:500]
+        return {"ok": False, "configured": True, "error": f"Gemini returned HTTP {exc.code}.", "detail": detail}
+    except Exception as exc:
+        return {"ok": False, "configured": True, "error": str(exc)}
+
+
 def _runtime_report() -> Dict[str, Any]:
     cfg = load_config()
     return {
@@ -1078,6 +1118,7 @@ a{color:var(--primary)}
   <div class="hero">
     <h1>DeveloperHCR™ Local Setup Dashboard</h1>
     <div class="muted">Localhost-only admin control panel for HCRAPP Termux/local service.</div>
+    <div class="ok" style="margin-top:8px"><strong>SERVER IS RUNNING — PLEASE DO NOT CLOSE THIS DEVICE OR THE LAUNCHER SESSION.</strong></div>
     <div class="small muted" id="auth-state">Checking authentication...</div>
   </div>
 
@@ -1113,6 +1154,13 @@ a{color:var(--primary)}
         </div>
         <div class="small muted">Start/Stop/Restart control the local service process (restart may require launcher/Termux to respawn depending on environment).</div>
         <pre id="action-out">No actions yet.</pre>
+      </div>
+      <div class="card">
+        <h3>Gemini Connection</h3>
+        <div id="gemini-status" class="small muted">Checking Gemini configuration…</div>
+        <div class="row"><button onclick="checkGemini()">Refresh Status</button><button onclick="testGemini()">Test Connection</button></div>
+        <pre id="gemini-out"></pre>
+        <div class="small muted">Set <code>GEMINI_API_KEY</code> (or <code>GOOGLE_API_KEY</code>) in the environment before starting this local service. The key is not stored in the dashboard or repository.</div>
       </div>
       <div class="card">
         <h3>Configuration</h3>
@@ -1327,7 +1375,19 @@ async function updateAdminPassword(){
   document.getElementById('admin-new-pw').value='';
   await refreshStatus();
 }
-async function refreshAll(){ await Promise.all([refreshStatus(), loadConfig(), loadLogs(), loadBackups(), loadPlugins(), browse(currentPath), analyzeLogs()]); }
+async function refreshAll(){ await Promise.all([refreshStatus(), loadConfig(), loadLogs(), loadBackups(), loadPlugins(), browse(currentPath), analyzeLogs(), checkGemini()]); }
+async function checkGemini(){
+  const r = await api('/api/gemini/status');
+  const s = r.data || {};
+  document.getElementById('gemini-status').textContent = s.configured ? `Configured (${s.key_environment || 'environment key'}) — ${s.provider} / ${s.model}` : 'Not configured — set GEMINI_API_KEY or GOOGLE_API_KEY before starting.';
+  document.getElementById('gemini-out').textContent = JSON.stringify(r.data, null, 2);
+}
+async function testGemini(){
+  document.getElementById('gemini-out').textContent = 'Testing Gemini connection...';
+  const r = await api('/api/gemini/test', {method:'POST', body:'{}'});
+  document.getElementById('gemini-out').textContent = JSON.stringify(r.data, null, 2);
+  await checkGemini();
+}
 document.getElementById('login-btn').addEventListener('click', login);
 document.getElementById('pw').addEventListener('keydown', (e)=>{ if(e.key==='Enter') login(); });
 checkAuth();
@@ -1494,6 +1554,9 @@ class LocalHandler(BaseHTTPRequestHandler):
         if path == "/api/health":
             return self._send_json(HTTPStatus.OK, _health_check())
 
+        if path == "/api/gemini/status":
+            return self._send_json(HTTPStatus.OK, _gemini_status())
+
         return self._send_json(HTTPStatus.NOT_FOUND, {"ok": False, "error": "Not found"})
 
     def do_POST(self) -> None:  # noqa: N802
@@ -1615,6 +1678,9 @@ class LocalHandler(BaseHTTPRequestHandler):
             return self._send_json(HTTPStatus.OK, _backup_state())
         if path == "/api/backup/restore":
             return self._send_json(HTTPStatus.OK, _restore_backup(str(data.get("id") or "")))
+
+        if path == "/api/gemini/test":
+            return self._send_json(HTTPStatus.OK, _gemini_test())
 
         if path == "/api/tools/dependency_check":
             return self._send_json(HTTPStatus.OK, _dependency_check())
