@@ -190,12 +190,18 @@
         </nav>
         <div class="engine-menu-actions">
           <button class="pill-btn" id="open-settings" type="button">Settings</button>
+          <span class="pill-btn" id="engine-update-countdown" aria-label="Countdown to full update">Update: calculating…</span>
         </div>
       </div>
     </div>
   </header>
 
   <main class="google-main">
+    <details class="panel" style="margin:.6rem auto 1rem;max-width:720px">
+      <summary>Defensive safety notes</summary>
+      <p class="muted">Use only on systems you own or are authorized to test. Enable MFA, verify official sources, keep backups, patch promptly, protect API keys, and report suspicious activity.</p>
+      <p><a class="pill-btn" href="tools.html">Open browser Labs</a></p>
+    </details>
     <section class="hero">
       <h1 class="logo" aria-label="DeveloperHCR">DeveloperHCR</h1>
 
@@ -225,7 +231,6 @@
           <span id="ai-limit-note" class="hidden"></span>
           <div id="ai-result" class="ai-result hidden" aria-live="polite"></div>
         </div>
-        <div class="row" style="justify-content:center;margin-top:.65rem"><span id="gemini-local-status" class="muted">Checking local Gemini connection…</span></div>
         <div class="row" style="justify-content:center;margin-top:.9rem"><a class="pill-btn" id="engine-guide-btn" href="documentation.html">Guide →</a></div>
         <div class="private-session-control">
           <label><input id="private-session-toggle" type="checkbox" checked> Private Session</label>
@@ -288,7 +293,7 @@
           <div class="row" style="margin:.5rem 0;">
             <a class="pill-btn" href="account.html">Manage local profile</a>
           </div>
-          <p class="notice">The production admin service is not configured. This static page does not provide admin authentication or cloud AI.</p>
+          <p class="notice">This static page does not provide hosted admin authentication or cloud AI. Account and profile controls are browser-local conveniences only.</p>
         </div>
       </div>
       <div class="divider"></div>
@@ -783,7 +788,7 @@
       { keys:['privacy','terms','legal'], answer: () => 'Privacy and Terms pages are available from the site navigation and settings all-pages list.', links:[['Privacy','privacy.html'],['Terms','terms.html']] },
       { keys:['doc','docs','documentation','guide'], answer: () => 'Documentation and project notes are on the Docs page and in the repository README.', links:[['Docs','documentation.html'],['README','https://github.com/DeveloperHCR/HCRAPP#readme']] },
       { keys:['gallery','logo','image','artwork'], answer: () => 'The Gallery page shows DeveloperHCR visual assets. The site logo uses the official DeveloperHCR logo image (from .backend/Main/data.png).', links:[['Gallery','gallery.html']] },
-      { keys:['login','sign up','signup','account','admin','password','chrome','google account'], answer: () => 'The Account page provides a convenience profile stored on this device; it is not authentication. The production admin service is not configured.', links:[['Local profile','account.html'],['About','about.html'],['Settings','settings.html']] },
+      { keys:['login','sign up','signup','account','admin','password','chrome','google account'], answer: () => 'The Account page provides a convenience profile stored in this browser; it is not authentication or hosted administration.', links:[['Browser profile','account.html'],['About','about.html'],['Settings','settings.html']] },
       { keys:['setting','settings','all pages','navigation','upper'], answer: () => 'Use Settings to customize theme, default mode, quick links, accent, and web results view. Settings and the top bar show all DeveloperHCR pages.', links:[['Open Settings','search.html'],['Home','home.html']] }
     ];
 
@@ -846,19 +851,7 @@
       return { html: `<h3>On-device AI answer</h3><p>I can help with greetings, DeveloperHCR info, downloads, finding apps/games, and basic website safety checks. I don't have a specific local match for "<strong>${esc(raw)}</strong>".</p><ul><li><a href="${webUrl}" target="_blank" rel="noreferrer">Search on Google (unlimited)</a></li><li><a href="documentation.html">Guide</a></li><li><a href="home.html">Home</a></li><li><a href="downloads.html">Downloads</a></li><li><a href="projects.html">Projects</a></li></ul><p class="muted">Local answer generated on your device (no cloud).</p>` };
     }
 
-    let geminiAvailable = false;
-    fetch('http://127.0.0.1:3383/api/gemini/status', {mode:'cors', cache:'no-store'})
-      .then(r => r.ok ? r.json() : Promise.reject(new Error('Local Gemini status unavailable')))
-      .then(data => {
-        geminiAvailable = !!data.configured;
-        $('gemini-local-status').textContent = geminiAvailable ? 'Local Gemini: configured and ready for connection tests' : 'Local Gemini: not configured';
-      })
-      .catch(() => {
-        geminiAvailable = false;
-        $('gemini-local-status').textContent = 'Local Gemini: service not reachable';
-      });
-
-    $('ai-form').addEventListener('submit', async (e) => {
+    $('ai-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const q = $('ai-query').value.trim(); if (!q) return;
       setAiUsed(getAiUsed() + 1);
@@ -866,19 +859,6 @@
       const box = $('ai-result');
       box.innerHTML = aiResponse(q).html;
       box.classList.remove('hidden');
-      if (!geminiAvailable) return;
-      box.innerHTML = '<h3>Local Gemini</h3><p>Connecting…</p>';
-      try {
-        const response = await fetch('http://127.0.0.1:3383/api/gemini/chat', {
-          method:'POST', mode:'cors', headers:{'Content-Type':'application/json'}, body:JSON.stringify({prompt:q})
-        });
-        const data = await response.json();
-        box.innerHTML = data.ok
-          ? '<h3>Local Gemini</h3><p>' + esc(data.response) + '</p><p class="muted">Response from Google Gemini via your local DeveloperHCR service.</p>'
-          : '<h3>Local Gemini error</h3><p>' + esc(data.error || 'Connection failed.') + '</p>';
-      } catch (error) {
-        box.innerHTML = '<h3>Local Gemini error</h3><p>' + esc(error.message || 'Connection failed.') + '</p>';
-      }
     });
 
     // Live commit count
@@ -914,6 +894,17 @@
     // Init
     $('year').textContent = new Date().getFullYear();
     applySettings(); refreshAiUi(); renderAccount(); renderExtensions(); applyExtensions();
+
+    const updateCountdown = document.getElementById('engine-update-countdown');
+    const updateTarget = Date.UTC(2027,4,1,0,0,0);
+    function renderUpdateCountdown(){
+      const remaining = Math.max(0, updateTarget - Date.now());
+      const days = Math.floor(remaining / 86400000);
+      const hours = Math.floor((remaining % 86400000) / 3600000);
+      updateCountdown.textContent = 'Full update: ' + days + 'd ' + hours + 'h';
+    }
+    renderUpdateCountdown();
+    setInterval(renderUpdateCountdown, 60000);
   })();
   </script>
   <script src="../js/platform.js"></script>

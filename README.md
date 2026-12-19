@@ -40,23 +40,21 @@ The site is a static HTML and JavaScript project served by GitHub Pages. The roo
 | Settings, Status, Changelog, About, Services, AI & API, Documentation, Gallery | Local preferences, in-browser resource checks, release notes, and company/project information |
 | Privacy, Terms | Website privacy and usage information |
 
-### Local Gemini and server integration
+### Hosted AI, countdown, and defensive content
 
-The optional local service in `pages/notinwebsite/local.py` can connect to Google Gemini when `GEMINI_API_KEY` (or `GOOGLE_API_KEY`) is present in the environment used to start the service. The public local status endpoint reports configuration, and the protected dashboard test remains the primary connection check. The localhost Gemini chat endpoint is intended only for the DeveloperHCR origin and local use; never commit API keys.
+The hosted website is static and does not depend on a localhost process or local server status. Defensive safety notes are available in a collapsed Engine panel and the Labs; prominent tip lists are not rendered on Home. API keys and secrets must not be stored in public frontend files.
 
-When the local service is running on `127.0.0.1:3383`, the Engine can report its Gemini status and send chat prompts through that service. If Gemini is not configured or the service is unreachable, the Engine continues to use its local/case-insensitive answer training and web search rather than silently claiming cloud AI is available.
-
-Home and About include an estimated full-update countdown targeting 1 May 2027 (00:00 UTC). Home includes a searchable defensive-security tip library with more than 1000 generated tips; the material is limited to authorized defensive and privacy practices.
+Home, About, and the Engine show an estimated full-update countdown targeting 1 May 2027 (00:00 UTC). It is an estimate, not a guaranteed release date.
 
 The site supports English, Hindi, and Hinglish. Navigation, language selection, page-view badge display, and copyright year use lightweight JavaScript.
 
-The Home and Status pages make a real health request only when `js/config.js` contains a production `serviceHealthEndpoint`. The checked endpoint must be a public HTTPS health URL that allows browser CORS requests; HTTP success indicates availability, while a failing response, explicit unhealthy JSON body, timeout, or network error is shown as unavailable. This repository does not currently configure that endpoint, so the interface displays **SERVER STATUS — NOT CONFIGURED**. GitHub Pages serves static files and is not represented as a backend.
+Hosted pages do not advertise or check a local process or localhost health endpoint. GitHub Pages serves static files and is not represented as an authenticated admin backend.
 
 Tools process input in the browser by default. The header checker sends a browser `HEAD` request only after the user enters a URL, and QR generation sends its text to the named external QR service only after explicit opt-in. Browser CORS and network policies are not bypassed.
 
 The contact form uses a `mail to:` link to open the visitor's configured email app with the message addressed to `developerhcr@gmail.com`. The visitor must review and send the email; the website itself does not transmit or store form submissions.
 
-The hosted site's Admin area is marked not configured because no production authentication backend is connected. A separate local developer utility remains available through the Termux launcher; it is not used by the public website.
+The hosted About page does not present a fake or local-only admin/login area. Account and profile features on the static site are clearly identified as browser-local convenience features, not authenticated administration.
 
 Private Session is enabled by default and prevents the Engine from saving search queries locally. Search requests still go to the selected external provider, which may process them. The Account page is a convenience profile only, not a login or authentication system. Local preferences may be stored in browser storage; passwords and API secrets are not.
 

@@ -436,16 +436,13 @@ textarea { min-height: 130px; resize: vertical; }
                     <li><a href="documentation.html">Docs</a></li>
                     <li><a href="gallery.html">Gallery</a></li>
                     <li><a href="contact.html">Contact</a></li>
+                    <li><span class="tag" id="home-update-countdown">Full update: calculating…</span></li>
                 </ul>
             </nav>
             <label class="language-picker"><span class="sr-only">Language</span><select class="language-select" id="language-select" aria-label="Select language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="hinglish">Hinglish</option></select></label>
             <div class="menu-toggle" aria-label="Open menu"><span aria-hidden="true">☰</span></div>
         </div>
     </header>
-
-    <div class="container" style="padding-top:.8rem">
-        <span id="local-server-status" class="server-status">Local server status: checking…</span>
-    </div>
 
     <section class="hero-section">
         <div class="hero-content">
@@ -541,27 +538,9 @@ textarea { min-height: 130px; resize: vertical; }
             <h2 id="platform-links-title">Explore the <span class="highlight">Platform</span></h2>
             <div class="info-grid">
                 <article class="info-card glass-panel"><h3>DeveloperHCR Engine</h3><p class="muted">Search public web content and navigate the platform. Local search history is off by default.</p><a href="search.html" class="project-link">Launch Engine →</a></article>
-                <article class="info-card glass-panel"><h3>DeveloperHCR Labs</h3><p class="muted">Run browser-local utilities for development, creative work, and defensive security learning.</p><a href="tools.html" class="project-link">Explore tools →</a></article>
-                <article class="info-card glass-panel"><h3>Server status</h3><p class="muted">Check the configured production HCRAPP service health endpoint.</p><a href="status.html" class="project-link">View server status →</a></article>
+                <article class="info-card glass-panel"><h3>DeveloperHCR Labs</h3><p class="muted">Browser-based defensive, creative, and system utilities. Authorized use only.</p><a href="tools.html" class="project-link">Open Labs →</a></article>
+                <article class="info-card glass-panel"><h3>Documentation</h3><p class="muted">Platform guides, project references, and release information.</p><a href="documentation.html" class="project-link">Read documentation →</a></article>
             </div>
-        </div>
-    </section>
-
-    <section class="server-status-section" aria-labelledby="home-server-status-title">
-        <div class="container">
-            <section class="hcr-card hcr-server-panel" data-server-status aria-labelledby="home-server-status-title">
-                <div class="hcr-server-heading">
-                    <div>
-                        <h2 id="home-server-status-title">SERVER STATUS</h2>
-                        <p>Service: <strong data-service-name></strong></p>
-                    </div>
-                    <button class="hcr-icon-button hcr-refresh-button" type="button" data-service-refresh>Refresh Status</button>
-                </div>
-                <p class="hcr-server-state" data-service-state role="status" aria-live="polite">Checking…</p>
-                <p>Response: <span data-service-response>Waiting for status check.</span></p>
-                <p>Last checked: <time data-service-checked>Never</time></p>
-                <p class="hcr-server-error" data-service-error role="alert"></p>
-            </section>
         </div>
     </section>
 
@@ -581,21 +560,6 @@ textarea { min-height: 130px; resize: vertical; }
                     <a href="https://github.com/DeveloperHCR/HCRAPP/releases" target="_blank" rel="noreferrer">View releases</a>
                     <a href="downloads.html">Downloads</a>
                 </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="page-content" aria-labelledby="defensive-tips-title">
-        <div class="container">
-            <div class="panel glass-panel">
-                <h2 id="defensive-tips-title">1000+ Defensive Security Tips</h2>
-                <p class="muted">Practical, authorized defensive and privacy tips. These resources do not teach unauthorized intrusion or evasion.</p>
-                <div class="tip-tools">
-                    <input id="tip-search" type="search" placeholder="Search defensive tips" aria-label="Search defensive tips">
-                    <button class="details-toggle" id="tip-load-more" type="button">Load more tips</button>
-                </div>
-                <div class="security-tip-grid" id="security-tip-grid"></div>
-                <p class="muted" id="tip-count" role="status"></p>
             </div>
         </div>
     </section>
@@ -674,6 +638,8 @@ textarea { min-height: 130px; resize: vertical; }
           var minutes = Math.floor((remaining % 3600000) / 60000);
           var seconds = Math.floor((remaining % 60000) / 1000);
           countdown.textContent = days + 'd ' + hours + 'h ' + minutes + 'm ' + seconds + 's';
+          var navCountdown = document.getElementById('home-update-countdown');
+          if (navCountdown) navCountdown.textContent = 'Full update: ' + days + 'd';
         }
         updateCountdown();
         setInterval(updateCountdown, 1000);
@@ -683,42 +649,6 @@ textarea { min-height: 130px; resize: vertical; }
           var open = details.classList.toggle('open');
           toggle.setAttribute('aria-expanded', String(open));
         });
-
-        var topics = ['Accounts','Passwords','Email','Web browsers','Phones','Wi-Fi','Routers','Cloud storage','Backups','Updates','Apps','Downloads','Social media','Payments','Public Wi-Fi','Work devices','Privacy','Malware','Phishing','Incidents','Developers'];
-        var actions = [
-          'Enable MFA','Use passphrases','Review permissions','Verify official sources','Update software','Lock the screen','Use encryption','Back up data','Inspect settings','Remove unused access','Separate personal and work data','Review account activity','Use a password manager','Disable unnecessary services','Check DNS settings','Confirm HTTPS','Avoid unknown attachments','Verify links independently','Log out on shared devices','Use least privilege','Rotate exposed credentials','Report suspicious messages','Review recovery methods','Test restores','Patch promptly','Monitor alerts','Use a firewall','Segment networks','Secure the admin page','Restrict remote access','Audit third-party apps','Protect API keys','Use signed releases','Validate checksums','Enable automatic backups','Minimize collection','Review consent','Clear old sessions','Use trusted stores','Keep devices physically secure','Document incidents','Limit public profile data','Use secure DNS','Test recovery plans','Verify recipients','Check certificate warnings','Close unused ports','Schedule reviews'
-        ];
-        var tips = [];
-        topics.forEach(function(topic, ti){
-          actions.forEach(function(action, ai){
-            tips.push({number: ti * actions.length + ai + 1, topic:topic, text:topic + ': ' + action + ' — apply this control for your own authorized systems and accounts.'});
-          });
-        });
-        var visible = 36;
-        var grid = document.getElementById('security-tip-grid');
-        var search = document.getElementById('tip-search');
-        var more = document.getElementById('tip-load-more');
-        var count = document.getElementById('tip-count');
-        function filtered(){
-          var q = search.value.trim().toLowerCase();
-          return q ? tips.filter(function(t){ return (t.topic + ' ' + t.text).toLowerCase().includes(q); }) : tips;
-        }
-        function render(){
-          var items = filtered();
-          var shown = items.slice(0, visible);
-          grid.innerHTML = shown.map(function(t){ return '<article class="security-tip"><strong>#' + t.number + ' · ' + t.topic + '</strong><p>' + t.text + '</p></article>'; }).join('');
-          count.textContent = 'Showing ' + shown.length + ' of ' + items.length + ' defensive tips (' + tips.length + ' total).';
-          more.hidden = shown.length >= items.length;
-        }
-        search.addEventListener('input', function(){ visible = 36; render(); });
-        more.addEventListener('click', function(){ visible += 72; render(); });
-        render();
-
-        var status = document.getElementById('local-server-status');
-        fetch('http://127.0.0.1:3383/health', {mode:'cors', cache:'no-store'})
-          .then(function(r){ return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
-          .then(function(){ status.textContent = 'Local server status: running'; status.classList.add('running'); })
-          .catch(function(){ status.textContent = 'Local server status: not reachable on 127.0.0.1:3383'; });
       })();
     </script>
     <script src="../js/navigation.js"></script>

@@ -17,24 +17,15 @@
 <body>
   <header class="status-top"><a href="home.html">← DeveloperHCR™</a></header>
   <main>
-    <h1>Server Status</h1>
-    <p>This page checks the configured production service endpoint. It does not report whether this static website host runs a backend.</p>
-    <section class="hcr-card hcr-server-panel" data-server-status aria-labelledby="status-title">
-      <div class="hcr-server-heading">
-        <div>
-          <h2 id="status-title">SERVER STATUS</h2>
-          <p>Service: <strong data-service-name></strong></p>
-        </div>
-        <button class="hcr-icon-button hcr-refresh-button" type="button" data-service-refresh>Refresh Status</button>
-      </div>
-      <p class="hcr-server-state" data-service-state role="status" aria-live="polite">Checking…</p>
-      <p>Response: <span data-service-response>Waiting for status check.</span></p>
-      <p>Last checked: <time data-service-checked>Never</time></p>
-      <p class="hcr-server-error" data-service-error role="alert"></p>
+    <h1>Website Status</h1>
+    <section class="hcr-card" aria-labelledby="status-title">
+      <h2 id="status-title">DEVELOPERHCR WEBSITE — ONLINE</h2>
+      <p>Hosted by GitHub Pages. This status page confirms that the current static page loaded successfully.</p>
+      <p>Service: <strong>DeveloperHCR static website</strong></p>
+      <p>Location: <span id="status-location"></span></p>
     </section>
   </main>
   <script src="../js/platform.js"></script>
-  <script src="../js/config.js"></script>
-  <script src="../js/server-status.js"></script>
+  <script>document.getElementById('status-location').textContent = window.location.href;</script>
 </body>
 </html>

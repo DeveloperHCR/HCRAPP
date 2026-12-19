@@ -440,6 +440,7 @@ textarea { min-height: 130px; resize: vertical; }
                     <li><a href="documentation.html">Docs</a></li>
                     <li><a href="gallery.html">Gallery</a></li>
                     <li><a href="contact.html">Contact</a></li>
+                    <li><span class="tag" id="about-update-countdown">Full update: calculating…</span></li>
 
                 </ul>
             </nav>
@@ -612,18 +613,6 @@ textarea { min-height: 130px; resize: vertical; }
         </div>
     </main>
 
-    <section class="page-content" aria-labelledby="admin-access-title">
-        <div class="container">
-            <section class="panel glass-panel">
-                <h2 id="admin-access-title">Admin Access</h2>
-                <p class="muted"><strong>HOSTED ADMIN AREA — NOT CONFIGURED</strong></p>
-                <p class="muted admin-warning">GitHub Pages cannot securely provide authenticated admin controls. Use the separate localhost DeveloperHCR Local Setup Dashboard for server-side authentication and administration.</p>
-                <p><a class="btn btn-secondary" href="http://127.0.0.1:3383/admin">Open Local Setup Dashboard</a></p>
-                <p class="small muted">The dashboard is available only when <code>python3 termux.py</code> or the local service is running on this device.</p>
-            </section>
-        </div>
-    </section>
-
     <footer class="site-footer">
         <div class="container footer-content">
             <div class="footer-info">
@@ -713,7 +702,7 @@ textarea { min-height: 130px; resize: vertical; }
     <script>
       (function(){
         var target = Date.UTC(2027,4,1,0,0,0), countdown=document.getElementById('full-update-countdown');
-        function tick(){var r=Math.max(0,target-Date.now()),d=Math.floor(r/864e5),h=Math.floor(r%864e5/36e5),m=Math.floor(r%36e5/6e4),s=Math.floor(r%6e4/1000);countdown.textContent=d+'d '+h+'h '+m+'m '+s+'s';}
+        function tick(){var r=Math.max(0,target-Date.now()),d=Math.floor(r/864e5),h=Math.floor(r%864e5/36e5),m=Math.floor(r%36e5/6e4),s=Math.floor(r%6e4/1000);countdown.textContent=d+'d '+h+'h '+m+'m '+s+'s';var nav=document.getElementById('about-update-countdown');if(nav)nav.textContent='Full update: '+d+'d';}
         tick();setInterval(tick,1000);
         var toggle=document.getElementById('update-details-toggle'),details=document.getElementById('update-details');
         toggle.addEventListener('click',function(){var open=details.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));});

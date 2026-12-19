@@ -26,7 +26,7 @@
       <button class="active" data-lab="security">Security Lab</button>
       <button data-lab="creative">Creative Lab</button>
       <button data-lab="system">System Tools</button>
-      <button data-lab="darkest">The Darkest Area</button>
+      <button data-lab="darkest">Advanced Defensive Lab</button>
     </div>
 
     <section class="lab active" id="security">
@@ -39,7 +39,7 @@
         <article class="card"><h3>Hash Calculator</h3><textarea id="hashin" placeholder="Text to hash locally"></textarea><label for="hash-algorithm">Algorithm</label><select id="hash-algorithm"><option>SHA-256</option><option>SHA-384</option><option>SHA-512</option></select><div class="actions"><button id="hashbtn">Calculate hash</button></div><div class="output" id="hashout" aria-live="polite"></div></article>
         <article class="card"><h3>Regex Tester</h3><input id="regex-pattern" type="text" aria-label="Regular expression"><textarea id="regex-sample" placeholder="Sample text"></textarea><div class="actions"><button id="regexbtn">Test locally</button></div><div class="output" id="regexout" aria-live="polite"></div></article>
         <article class="card"><h3>Security Header Checker</h3><input id="headerurl" type="url" placeholder="https://example.com"><div class="actions"><button id="headercheck">Check browser access</button></div><div class="output" id="headerout">Browser CORS or mixed-content restrictions may prevent a check. This tool is not a substitute for a server-side audit.</div></article>
-        <article class="card"><h3>Log Suspicion Analyzer</h3><textarea id="login" placeholder="Paste local logs"></textarea><div class="actions"><button id="loganalyze">Analyze locally</button></div><div class="output" id="logout"></div></article>
+        <article class="card"><h3>Log Suspicious Pattern Analyzer</h3><textarea id="login" placeholder="Paste authorized local logs"></textarea><div class="actions"><button id="loganalyze">Analyze locally</button></div><div class="output" id="logout"></div></article>
       </div>
     </section>
 
@@ -63,9 +63,9 @@
     </section>
 
     <section class="lab" id="darkest">
-      <div class="warning"><strong>ADVANCED AREA</strong><br>Use only for systems and projects you own or are authorized to test.</div>
+      <div class="warning"><strong>ADVANCED DEFENSIVE LAB</strong><br>Use these review tools only for systems and projects you own or are authorized to assess.</div>
       <div class="grid" style="margin-top:1rem">
-        <article class="card"><h3>Local Configuration Checklist</h3><ul><li>Secrets excluded from source</li><li>Secure session cookies enabled</li><li>Security headers configured</li><li>Dependency versions reviewed</li><li>Least-privilege permissions used</li></ul></article>
+        <article class="card"><h3>Hosted Configuration Checklist</h3><ul><li>Secrets excluded from source</li><li>Static pages contain no private credentials</li><li>Security headers configured at the host/CDN</li><li>Dependency versions reviewed</li><li>Least-privilege permissions used</li></ul></article>
         <article class="card"><h3>Dependency Risk Checklist</h3><textarea id="deps" placeholder="Paste package or dependency names"></textarea><div class="output" id="depsout" style="margin-top:.6rem">Review dependency versions, maintenance status, license, and known advisories.</div></article>
         <article class="card"><h3>Encoded Data Inspector</h3><textarea id="encoded" placeholder="Paste encoded or suspicious text"></textarea><div class="actions"><button id="encodedbtn">Inspect locally</button></div><div class="output" id="encodedout"></div></article>
       </div>
