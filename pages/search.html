@@ -926,13 +926,9 @@
     applySettings(); refreshAiUi(); renderAccount(); renderExtensions(); applyExtensions();
 
     const updateCountdown = document.getElementById('engine-update-countdown');
-    const updateTarget = Date.UTC(2026,0,5,0,0,0);
+    const updateTarget = Date.UTC(2027,0,5,0,0,0);
     function renderUpdateCountdown(){
       const remaining = Math.max(0, updateTarget - Date.now());
-      if (!remaining) {
-        updateCountdown.textContent = 'Full update: target reached';
-        return;
-      }
       const days = Math.floor(remaining / 86400000);
       const hours = Math.floor((remaining % 86400000) / 3600000);
       updateCountdown.textContent = 'Full update: ' + days + 'd ' + hours + 'h';
