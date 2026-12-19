@@ -225,6 +225,7 @@
           <span id="ai-limit-note" class="hidden"></span>
           <div id="ai-result" class="ai-result hidden" aria-live="polite"></div>
         </div>
+        <div class="row" style="justify-content:center;margin-top:.65rem"><span id="gemini-local-status" class="muted">Checking local Gemini connection…</span></div>
         <div class="row" style="justify-content:center;margin-top:.9rem"><a class="pill-btn" id="engine-guide-btn" href="documentation.html">Guide →</a></div>
         <div class="private-session-control">
           <label><input id="private-session-toggle" type="checkbox" checked> Private Session</label>
@@ -794,6 +795,10 @@
       const q = raw.toLowerCase();
       const webUrl = 'https://www.google.com/search?q=' + encodeURIComponent(raw);
 
+      if (/\b(real|fake|authentic|legit|genuine)\b/.test(q) && /\b(real|fake|authentic|legit|genuine)\b/.test(q)) {
+        return { html: `<h3>Real / fake check</h3><p>I cannot prove authenticity from a name or photo alone. Compare the item or account with the official source, verify independent reviews and timestamps, inspect domain/recipient details, and avoid sending money or credentials. A case-insensitive text check cannot establish whether something is genuine.</p><ul><li><a href="https://www.virustotal.com/" target="_blank" rel="noreferrer">VirusTotal</a></li><li><a href="https://reportfraud.ftc.gov/" target="_blank" rel="noreferrer">FTC fraud reporting</a></li><li><a href="contact.html">DeveloperHCR Contact</a></li></ul>` };
+      }
+
       // greetings
       if (/^(hi|hii+|hello|helo|hey|heyy+|namaste|hola|yo|good\s*(morning|afternoon|evening|night))[\s!.,]*$/i.test(raw) || /^(hi|hello|hey)\b/.test(q) && q.length < 20) {
         const s = getSession();
@@ -841,7 +846,19 @@
       return { html: `<h3>On-device AI answer</h3><p>I can help with greetings, DeveloperHCR info, downloads, finding apps/games, and basic website safety checks. I don't have a specific local match for "<strong>${esc(raw)}</strong>".</p><ul><li><a href="${webUrl}" target="_blank" rel="noreferrer">Search on Google (unlimited)</a></li><li><a href="documentation.html">Guide</a></li><li><a href="home.html">Home</a></li><li><a href="downloads.html">Downloads</a></li><li><a href="projects.html">Projects</a></li></ul><p class="muted">Local answer generated on your device (no cloud).</p>` };
     }
 
-    $('ai-form').addEventListener('submit', (e) => {
+    let geminiAvailable = false;
+    fetch('http://127.0.0.1:3383/api/gemini/status', {mode:'cors', cache:'no-store'})
+      .then(r => r.ok ? r.json() : Promise.reject(new Error('Local Gemini status unavailable')))
+      .then(data => {
+        geminiAvailable = !!data.configured;
+        $('gemini-local-status').textContent = geminiAvailable ? 'Local Gemini: configured and ready for connection tests' : 'Local Gemini: not configured';
+      })
+      .catch(() => {
+        geminiAvailable = false;
+        $('gemini-local-status').textContent = 'Local Gemini: service not reachable';
+      });
+
+    $('ai-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const q = $('ai-query').value.trim(); if (!q) return;
       setAiUsed(getAiUsed() + 1);
@@ -849,6 +866,19 @@
       const box = $('ai-result');
       box.innerHTML = aiResponse(q).html;
       box.classList.remove('hidden');
+      if (!geminiAvailable) return;
+      box.innerHTML = '<h3>Local Gemini</h3><p>Connecting…</p>';
+      try {
+        const response = await fetch('http://127.0.0.1:3383/api/gemini/chat', {
+          method:'POST', mode:'cors', headers:{'Content-Type':'application/json'}, body:JSON.stringify({prompt:q})
+        });
+        const data = await response.json();
+        box.innerHTML = data.ok
+          ? '<h3>Local Gemini</h3><p>' + esc(data.response) + '</p><p class="muted">Response from Google Gemini via your local DeveloperHCR service.</p>'
+          : '<h3>Local Gemini error</h3><p>' + esc(data.error || 'Connection failed.') + '</p>';
+      } catch (error) {
+        box.innerHTML = '<h3>Local Gemini error</h3><p>' + esc(error.message || 'Connection failed.') + '</p>';
+      }
     });
 
     // Live commit count

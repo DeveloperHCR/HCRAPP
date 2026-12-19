@@ -392,14 +392,37 @@ textarea { min-height: 130px; resize: vertical; }
 .github-stars { display: inline-flex; margin-top: 1.25rem; }
 .github-stars img { min-height: 28px; }
 .github-button .github-icon { width: 1.2rem; height: 1.2rem; fill: currentColor; }
+.update-ribbon{background:#07131f;border-bottom:1px solid var(--border);padding:.55rem 1rem;text-align:center;color:var(--text)}
+.update-ribbon-inner{display:flex;align-items:center;justify-content:center;gap:.8rem;flex-wrap:wrap}
+.countdown-time{color:var(--primary);font-weight:800;font-variant-numeric:tabular-nums}
+.details-toggle{border:1px solid var(--border);background:transparent;color:var(--text);border-radius:999px;padding:.25rem .65rem;cursor:pointer}
+.update-details{max-width:760px;margin:.55rem auto 0;color:var(--muted);display:none}
+.update-details.open{display:block}
+.brand-logo a{flex-direction:column;gap:.15rem!important}
+.brand-top{display:block;font-size:.62em;letter-spacing:.18em;text-align:center;color:var(--text)}
+.brand-row{display:inline-flex;align-items:center;gap:.65rem}
+.security-tip-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.8rem}
+.security-tip{padding:.85rem;border:1px solid var(--border);border-radius:14px;background:rgba(11,18,27,.72)}
+.security-tip strong{color:var(--primary)}
+.tip-tools{display:flex;gap:.5rem;flex-wrap:wrap;margin:.8rem 0}
+.server-status{color:var(--muted)}
+.server-status.running{color:var(--success)}
 </style>
 
 </head>
 <body>
+    <aside class="update-ribbon" aria-label="Full update countdown">
+        <div class="update-ribbon-inner">
+            <strong>Full update: 1 May 2027</strong>
+            <span class="countdown-time" id="full-update-countdown">Calculating…</span>
+            <button class="details-toggle" id="update-details-toggle" type="button" aria-expanded="false">More details</button>
+        </div>
+        <div class="update-details" id="update-details">The countdown targets 1 May 2027 at 00:00 UTC. Features may ship progressively; this target is an estimate, not a guaranteed release date.</div>
+    </aside>
     <header class="site-header">
         <div class="nav-container">
             <div class="brand-logo">
-                <a href="home.html"><img src="../assets/images/developerhcr-logo.png" alt="DeveloperHCR logo" class="site-logo">Developer<span>HCR™</span></a>
+                <a href="home.html"><span class="brand-top">DeveloperHCR</span><span class="brand-row"><img src="../assets/images/developerhcr-logo.png" alt="DeveloperHCR logo" class="site-logo">Developer<span>HCR™</span></span></a>
             </div>
             <nav class="main-nav" aria-label="Main navigation">
                 <ul>
@@ -419,6 +442,10 @@ textarea { min-height: 130px; resize: vertical; }
             <div class="menu-toggle" aria-label="Open menu"><span aria-hidden="true">☰</span></div>
         </div>
     </header>
+
+    <div class="container" style="padding-top:.8rem">
+        <span id="local-server-status" class="server-status">Local server status: checking…</span>
+    </div>
 
     <section class="hero-section">
         <div class="hero-content">
@@ -558,6 +585,21 @@ textarea { min-height: 130px; resize: vertical; }
         </div>
     </section>
 
+    <section class="page-content" aria-labelledby="defensive-tips-title">
+        <div class="container">
+            <div class="panel glass-panel">
+                <h2 id="defensive-tips-title">1000+ Defensive Security Tips</h2>
+                <p class="muted">Practical, authorized defensive and privacy tips. These resources do not teach unauthorized intrusion or evasion.</p>
+                <div class="tip-tools">
+                    <input id="tip-search" type="search" placeholder="Search defensive tips" aria-label="Search defensive tips">
+                    <button class="details-toggle" id="tip-load-more" type="button">Load more tips</button>
+                </div>
+                <div class="security-tip-grid" id="security-tip-grid"></div>
+                <p class="muted" id="tip-count" role="status"></p>
+            </div>
+        </div>
+    </section>
+
     <footer class="site-footer">
         <div class="container footer-content">
             <div class="footer-info">
@@ -619,6 +661,64 @@ textarea { min-height: 130px; resize: vertical; }
             }
           })
           .catch(function(){});
+      })();
+    </script>
+    <script>
+      (function(){
+        var target = Date.UTC(2027, 4, 1, 0, 0, 0);
+        var countdown = document.getElementById('full-update-countdown');
+        function updateCountdown(){
+          var remaining = Math.max(0, target - Date.now());
+          var days = Math.floor(remaining / 86400000);
+          var hours = Math.floor((remaining % 86400000) / 3600000);
+          var minutes = Math.floor((remaining % 3600000) / 60000);
+          var seconds = Math.floor((remaining % 60000) / 1000);
+          countdown.textContent = days + 'd ' + hours + 'h ' + minutes + 'm ' + seconds + 's';
+        }
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+        var toggle = document.getElementById('update-details-toggle');
+        var details = document.getElementById('update-details');
+        toggle.addEventListener('click', function(){
+          var open = details.classList.toggle('open');
+          toggle.setAttribute('aria-expanded', String(open));
+        });
+
+        var topics = ['Accounts','Passwords','Email','Web browsers','Phones','Wi-Fi','Routers','Cloud storage','Backups','Updates','Apps','Downloads','Social media','Payments','Public Wi-Fi','Work devices','Privacy','Malware','Phishing','Incidents','Developers'];
+        var actions = [
+          'Enable MFA','Use passphrases','Review permissions','Verify official sources','Update software','Lock the screen','Use encryption','Back up data','Inspect settings','Remove unused access','Separate personal and work data','Review account activity','Use a password manager','Disable unnecessary services','Check DNS settings','Confirm HTTPS','Avoid unknown attachments','Verify links independently','Log out on shared devices','Use least privilege','Rotate exposed credentials','Report suspicious messages','Review recovery methods','Test restores','Patch promptly','Monitor alerts','Use a firewall','Segment networks','Secure the admin page','Restrict remote access','Audit third-party apps','Protect API keys','Use signed releases','Validate checksums','Enable automatic backups','Minimize collection','Review consent','Clear old sessions','Use trusted stores','Keep devices physically secure','Document incidents','Limit public profile data','Use secure DNS','Test recovery plans','Verify recipients','Check certificate warnings','Close unused ports','Schedule reviews'
+        ];
+        var tips = [];
+        topics.forEach(function(topic, ti){
+          actions.forEach(function(action, ai){
+            tips.push({number: ti * actions.length + ai + 1, topic:topic, text:topic + ': ' + action + ' — apply this control for your own authorized systems and accounts.'});
+          });
+        });
+        var visible = 36;
+        var grid = document.getElementById('security-tip-grid');
+        var search = document.getElementById('tip-search');
+        var more = document.getElementById('tip-load-more');
+        var count = document.getElementById('tip-count');
+        function filtered(){
+          var q = search.value.trim().toLowerCase();
+          return q ? tips.filter(function(t){ return (t.topic + ' ' + t.text).toLowerCase().includes(q); }) : tips;
+        }
+        function render(){
+          var items = filtered();
+          var shown = items.slice(0, visible);
+          grid.innerHTML = shown.map(function(t){ return '<article class="security-tip"><strong>#' + t.number + ' · ' + t.topic + '</strong><p>' + t.text + '</p></article>'; }).join('');
+          count.textContent = 'Showing ' + shown.length + ' of ' + items.length + ' defensive tips (' + tips.length + ' total).';
+          more.hidden = shown.length >= items.length;
+        }
+        search.addEventListener('input', function(){ visible = 36; render(); });
+        more.addEventListener('click', function(){ visible += 72; render(); });
+        render();
+
+        var status = document.getElementById('local-server-status');
+        fetch('http://127.0.0.1:3383/health', {mode:'cors', cache:'no-store'})
+          .then(function(r){ return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
+          .then(function(){ status.textContent = 'Local server status: running'; status.classList.add('running'); })
+          .catch(function(){ status.textContent = 'Local server status: not reachable on 127.0.0.1:3383'; });
       })();
     </script>
     <script src="../js/navigation.js"></script>

@@ -259,12 +259,14 @@
       <p data-guide-text></p>
       <div class="hcr-guide-actions">
         <button type="button" data-guide-skip>Skip</button>
+        <button type="button" data-guide-skip-all>Skip all</button>
         <button type="button" data-guide-back>Back</button>
         <button type="button" class="hcr-primary" data-guide-next>Next</button>
       </div>`;
     document.body.append(guide);
     guideStep = 0;
     guide.querySelector('[data-guide-skip]').addEventListener('click', () => closeGuide(true));
+    guide.querySelector('[data-guide-skip-all]').addEventListener('click', () => closeGuide(true));
     guide.querySelector('[data-guide-back]').addEventListener('click', () => {
       if (guideStep > 0) {
         guideStep -= 1;

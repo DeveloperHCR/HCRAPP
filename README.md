@@ -25,7 +25,7 @@ The website includes responsive project pages, a local-first search interface, d
 
 ## Website
 
-The site is a static HTML and JavaScript project served by GitHub Pages. The root URL opens the DeveloperHCR platform home. No build step or package installation is required.
+The site is a static HTML and JavaScript project served by GitHub Pages. The root URL opens the DeveloperHCR Engine search page; Home remains available from navigation. No build step or package installation is required.
 
 | Page | What it contains |
 | --- | --- |
@@ -39,6 +39,14 @@ The site is a static HTML and JavaScript project served by GitHub Pages. The roo
 | Downloads | Direct links to official release assets with version/platform information; no client-side password gate |
 | Settings, Status, Changelog, About, Services, AI & API, Documentation, Gallery | Local preferences, in-browser resource checks, release notes, and company/project information |
 | Privacy, Terms | Website privacy and usage information |
+
+### Local Gemini and server integration
+
+The optional local service in `pages/notinwebsite/local.py` can connect to Google Gemini when `GEMINI_API_KEY` (or `GOOGLE_API_KEY`) is present in the environment used to start the service. The public local status endpoint reports configuration, and the protected dashboard test remains the primary connection check. The localhost Gemini chat endpoint is intended only for the DeveloperHCR origin and local use; never commit API keys.
+
+When the local service is running on `127.0.0.1:3383`, the Engine can report its Gemini status and send chat prompts through that service. If Gemini is not configured or the service is unreachable, the Engine continues to use its local/case-insensitive answer training and web search rather than silently claiming cloud AI is available.
+
+Home and About include an estimated full-update countdown targeting 1 May 2027 (00:00 UTC). Home includes a searchable defensive-security tip library with more than 1000 generated tips; the material is limited to authorized defensive and privacy practices.
 
 The site supports English, Hindi, and Hinglish. Navigation, language selection, page-view badge display, and copyright year use lightweight JavaScript.
 

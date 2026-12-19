@@ -610,6 +610,32 @@ def _gemini_test() -> Dict[str, Any]:
         return {"ok": False, "configured": True, "error": str(exc)}
 
 
+def _gemini_chat(prompt: str) -> Dict[str, Any]:
+    key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+    if not key:
+        return {"ok": False, "configured": False, "error": "Gemini API key is not configured in this local service environment."}
+    clean_prompt = str(prompt or "").strip()
+    if not clean_prompt:
+        return {"ok": False, "error": "Prompt cannot be empty."}
+    url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+    body = json.dumps({"contents": [{"parts": [{"text": clean_prompt[:12000]}]}]}).encode("utf-8")
+    request = urllib.request.Request(url + "?key=" + quote(key, safe=""), data=body, headers={"Content-Type": "application/json"}, method="POST")
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+        text = ""
+        for candidate in payload.get("candidates") or []:
+            for part in ((candidate.get("content") or {}).get("parts") or []):
+                if isinstance(part.get("text"), str):
+                    text += part["text"]
+        return {"ok": True, "configured": True, "provider": "Google Gemini", "model": "gemini-2.5-flash", "response": text.strip()}
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", "replace")[:500]
+        return {"ok": False, "configured": True, "error": f"Gemini returned HTTP {exc.code}.", "detail": detail}
+    except Exception as exc:
+        return {"ok": False, "configured": True, "error": str(exc)}
+
+
 def _runtime_report() -> Dict[str, Any]:
     cfg = load_config()
     return {
@@ -1563,6 +1589,9 @@ class LocalHandler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = parsed.path
         data = _read_request_json(self)
+
+        if path == "/api/gemini/chat":
+            return self._send_json(HTTPStatus.OK, _gemini_chat(str(data.get("prompt") or "")))
 
         if path == "/api/auth/login":
             password = str(data.get("password") or "")
