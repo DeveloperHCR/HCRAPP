@@ -46,6 +46,8 @@ The hosted website is static and does not depend on a localhost process or local
 
 Home, About, and the Engine show an estimated full-update countdown targeting 1 May 2027 (00:00 UTC). It is an estimate, not a guaranteed release date.
 
+The Home and About headers keep the language selector and theme control together in the upper utility area, with the update countdown presented as the final compact header item rather than as a regular navigation link. Header countdown and theme colors adapt to dark and light modes.
+
 The site supports English, Hindi, and Hinglish. Navigation, language selection, page-view badge display, and copyright year use lightweight JavaScript.
 
 Hosted pages do not advertise or check a local process or localhost health endpoint. GitHub Pages serves static files and is not represented as an authenticated admin backend.

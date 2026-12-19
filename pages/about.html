@@ -116,6 +116,7 @@ img { max-width: 100%; display: block; }
   padding: 0.6rem 0.7rem;
   cursor: pointer;
 }
+.header-countdown{flex:0 0 auto;white-space:nowrap;padding:.42rem .65rem;border-radius:999px;border:1px solid rgba(103,232,249,.35);background:linear-gradient(135deg,rgba(103,232,249,.16),rgba(139,92,246,.16),rgba(245,158,11,.12));color:var(--text);font-size:.78rem;font-weight:700;font-variant-numeric:tabular-nums}
 .sr-only {
   position: absolute;
   width: 1px;
@@ -401,7 +402,8 @@ textarea { min-height: 130px; resize: vertical; }
   .language-select { min-width: 78px; padding: 0.55rem 0.4rem; }
   .menu-toggle { width: 38px; height: 38px; }
 }
-.update-ribbon{background:#07131f;border-bottom:1px solid var(--border);padding:.55rem 1rem;text-align:center;color:var(--text)}
+.update-ribbon{background:linear-gradient(90deg,#07131f,#10243a 48%,#24183d);border-bottom:1px solid var(--border);padding:.55rem 1rem;text-align:center;color:var(--text)}
+body.light-mode .update-ribbon{background:linear-gradient(90deg,#e8f8ff,#f1ebff 48%,#fff1dc);color:#15283b}
 .update-ribbon-inner{display:flex;align-items:center;justify-content:center;gap:.8rem;flex-wrap:wrap}
 .countdown-time{color:var(--primary);font-weight:800;font-variant-numeric:tabular-nums}
 .details-toggle{border:1px solid var(--border);background:transparent;color:var(--text);border-radius:999px;padding:.25rem .65rem;cursor:pointer}
@@ -440,12 +442,12 @@ textarea { min-height: 130px; resize: vertical; }
                     <li><a href="documentation.html">Docs</a></li>
                     <li><a href="gallery.html">Gallery</a></li>
                     <li><a href="contact.html">Contact</a></li>
-                    <li><span class="tag" id="about-update-countdown">Full update: calculating…</span></li>
 
                 </ul>
             </nav>
             <label class="language-picker"><span class="sr-only">Language</span><select class="language-select" id="language-select" aria-label="Select language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="hinglish">Hinglish</option></select></label>
             <div class="menu-toggle" aria-label="Open menu"><span aria-hidden="true">☰</span></div>
+            <div class="header-countdown" id="about-update-countdown" aria-label="Countdown to full update">Update: calculating…</div>
         </div>
     </header>
 
@@ -702,7 +704,7 @@ textarea { min-height: 130px; resize: vertical; }
     <script>
       (function(){
         var target = Date.UTC(2027,4,1,0,0,0), countdown=document.getElementById('full-update-countdown');
-        function tick(){var r=Math.max(0,target-Date.now()),d=Math.floor(r/864e5),h=Math.floor(r%864e5/36e5),m=Math.floor(r%36e5/6e4),s=Math.floor(r%6e4/1000);countdown.textContent=d+'d '+h+'h '+m+'m '+s+'s';var nav=document.getElementById('about-update-countdown');if(nav)nav.textContent='Full update: '+d+'d';}
+        function tick(){var r=Math.max(0,target-Date.now()),d=Math.floor(r/864e5),h=Math.floor(r%864e5/36e5),m=Math.floor(r%36e5/6e4),s=Math.floor(r%6e4/1000);countdown.textContent=d+'d '+h+'h '+m+'m '+s+'s';var nav=document.getElementById('about-update-countdown');if(nav)nav.textContent='Update: '+d+'d '+h+'h '+m+'m';}
         tick();setInterval(tick,1000);
         var toggle=document.getElementById('update-details-toggle'),details=document.getElementById('update-details');
         toggle.addEventListener('click',function(){var open=details.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));});
