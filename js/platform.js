@@ -1,4 +1,11 @@
 (function () {
+  if (!document.getElementById('developerhcr-date-time-loader')) {
+    const dateTimeLoader = document.createElement('script');
+    dateTimeLoader.id = 'developerhcr-date-time-loader';
+    dateTimeLoader.src = new URL('date-time.js', document.currentScript.src).href;
+    document.head.append(dateTimeLoader);
+  }
+
   const scriptUrl = document.currentScript && document.currentScript.src
     ? document.currentScript.src
     : new URL('../js/platform.js', window.location.href).href;

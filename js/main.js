@@ -1,3 +1,10 @@
+if (!document.getElementById('developerhcr-date-time-loader')) {
+  const dateTimeLoader = document.createElement('script');
+  dateTimeLoader.id = 'developerhcr-date-time-loader';
+  dateTimeLoader.src = new URL('date-time.js', document.currentScript.src).href;
+  document.head.append(dateTimeLoader);
+}
+
 const toggle = document.querySelector('.menu-toggle');
 const nav = document.querySelector('.main-nav');
 if (toggle && nav) {
