@@ -11,10 +11,11 @@
   style.textContent = `
     :root { --developerhcr-date-time-height: 58px; }
     #developerhcr-date-time {
+      box-sizing: border-box;
       position: fixed;
       inset: 0 0 auto 0;
       z-index: 2147483647;
-      min-height: var(--developerhcr-date-time-height);
+      height: var(--developerhcr-date-time-height);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -58,7 +59,7 @@
     }
     #developerhcr-date-time-details.open { display:block; }
     @media (max-width: 720px) {
-      :root { --developerhcr-date-time-height: 74px; }
+      :root { --developerhcr-date-time-height: 88px; }
       #developerhcr-date-time { gap: 3px 8px; align-content: center; font-size: 10px; }
     }
     body { padding-top: var(--developerhcr-date-time-height) !important; }
