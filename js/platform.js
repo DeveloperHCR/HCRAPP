@@ -77,7 +77,7 @@
   document.body.append(nav);
 
   const desktopNav = document.querySelector('.main-nav ul');
-  if (desktopNav) {
+  if (desktopNav && !document.querySelector('.hcr-primary-nav')) {
     const additions = [
       ['Engine', 'search.html'],
       ['Projects', 'projects.html'],

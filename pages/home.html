@@ -173,6 +173,32 @@ img { max-width: 100%; display: block; }
   background: rgba(103, 232, 249, 0.12);
   color: var(--primary);
 }
+.hcr-other-nav details { position: relative; }
+.hcr-other-nav summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.6rem 0.8rem;
+  border-radius: 999px;
+  color: #dfeaf5;
+  font-size: 0.95rem;
+}
+.hcr-other-nav summary::-webkit-details-marker { display:none; }
+.hcr-other-nav details[open] summary { background:rgba(103,232,249,.12); color:var(--primary); }
+.hcr-other-menu {
+  position:absolute;
+  right:0;
+  top:calc(100% + .5rem);
+  width:230px;
+  display:grid;
+  gap:.15rem;
+  padding:.5rem;
+  border:1px solid var(--border);
+  border-radius:14px;
+  background:var(--panel-strong);
+  box-shadow:var(--shadow);
+  z-index:30;
+}
+.hcr-other-menu a { display:block; border-radius:9px; }
 .admin-btn {
   border: 1px solid rgba(103, 232, 249, 0.25);
   background: rgba(103, 232, 249, 0.08);
@@ -433,42 +459,38 @@ body.light-mode .update-ribbon{background:linear-gradient(90deg,#e8f8ff,#f1ebff 
 
 </head>
 <body>
-    <aside class="update-ribbon" aria-label="Full update countdown">
-        <div class="update-ribbon-inner">
-            <strong>Full update: 5 Jan 2027 (not guaranteed)</strong>
-            <span class="countdown-time" id="full-update-countdown">Calculating…</span>
-            <button class="details-toggle" id="update-details-toggle" type="button" aria-expanded="false">More details</button>
-        </div>
-        <div class="update-details" id="update-details">The countdown targets 5 Jan 2027 at 00:00 UTC. This date is not guaranteed; features may ship progressively.</div>
-    </aside>
     <header class="site-header">
         <div class="nav-container">
             <div class="brand-logo">
                 <a href="home.html"><img src="../assets/images/developerhcr-logo.png" alt="DeveloperHCR logo" class="site-logo"><span>DeveloperHCR™</span></a>
             </div>
-            <nav class="main-nav" aria-label="Main navigation">
+            <nav class="main-nav hcr-primary-nav" aria-label="Main navigation">
                 <ul>
                     <li><a href="home.html" class="active">Home</a></li>
                     <li><a href="search.html">Engine</a></li>
                     <li><a href="about.html">About</a></li>
                     <li><a href="projects.html">Projects</a></li>
-                    <li><a href="services.html">Services</a></li>
-                    <li><a href="api.html">AI & API</a></li>
-                    <li><a href="downloads.html">Downloads</a></li>
-                    <li><a href="documentation.html">Docs</a></li>
-                    <li><a href="gallery.html">Gallery</a></li>
-                    <li><a href="contact.html">Contact</a></li>
-                    <li><a href="projects.html#apps">Apps</a></li>
-                    <li><a href="documentation.html">Documentation</a></li>
-                    <li><a href="home.html">Dashboard</a></li>
                     <li><a href="tools.html">Tools</a></li>
-                    <li><a href="settings.html">Settings</a></li>
-                    <li><a href="status.html">Status</a></li>
+                    <li class="hcr-other-nav">
+                        <details>
+                            <summary>Other ▾</summary>
+                            <div class="hcr-other-menu">
+                                <a href="services.html">Services</a>
+                                <a href="api.html">AI &amp; API</a>
+                                <a href="downloads.html">Downloads</a>
+                                <a href="documentation.html">Documentation</a>
+                                <a href="gallery.html">Gallery</a>
+                                <a href="contact.html">Contact</a>
+                                <a href="projects.html#apps">Apps</a>
+                                <a href="settings.html">Settings</a>
+                                <a href="status.html">Status</a>
+                            </div>
+                        </details>
+                    </li>
                 </ul>
             </nav>
             <label class="language-picker"><span class="sr-only">Language</span><select class="language-select" id="language-select" aria-label="Select language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="hinglish">Hinglish</option></select></label>
             <div class="menu-toggle" aria-label="Open menu"><span aria-hidden="true">☰</span></div>
-            <div class="header-countdown" id="home-update-countdown" aria-label="Countdown to full update">Update: calculating…</div>
         </div>
     </header>
 
@@ -665,7 +687,7 @@ body.light-mode .update-ribbon{background:linear-gradient(90deg,#e8f8ff,#f1ebff 
           var hours = Math.floor((remaining % 86400000) / 3600000);
           var minutes = Math.floor((remaining % 3600000) / 60000);
           var seconds = Math.floor((remaining % 60000) / 1000);
-          countdown.textContent = days + 'd ' + hours + 'h ' + minutes + 'm ' + seconds + 's';
+          if (countdown) countdown.textContent = days + 'd ' + hours + 'h ' + minutes + 'm ' + seconds + 's';
           var navCountdown = document.getElementById('home-update-countdown');
           if (navCountdown) navCountdown.textContent = 'Update: ' + days + 'd ' + hours + 'h ' + minutes + 'm';
         }
@@ -673,10 +695,12 @@ body.light-mode .update-ribbon{background:linear-gradient(90deg,#e8f8ff,#f1ebff 
         setInterval(updateCountdown, 1000);
         var toggle = document.getElementById('update-details-toggle');
         var details = document.getElementById('update-details');
-        toggle.addEventListener('click', function(){
-          var open = details.classList.toggle('open');
-          toggle.setAttribute('aria-expanded', String(open));
-        });
+        if (toggle && details) {
+          toggle.addEventListener('click', function(){
+            var open = details.classList.toggle('open');
+            toggle.setAttribute('aria-expanded', String(open));
+          });
+        }
       })();
     </script>
     <script src="../js/navigation.js"></script>

@@ -321,10 +321,13 @@ let savedStyle = applySiteStyle(getSavedSiteStyle(), false);
 
 if (themeToggle) {
   themeToggle.setAttribute('aria-pressed', String(document.body.classList.contains('light-mode')));
+  const themeIcon = themeToggle.querySelector('.theme-icon');
+  if (themeIcon) themeIcon.textContent = document.body.classList.contains('light-mode') ? '☾' : '☀';
   themeToggle.addEventListener('click', () => {
     savedStyle = document.body.classList.contains('light-mode') ? 'cyan-dark' : 'light';
     applySiteStyle(savedStyle, true);
     themeToggle.setAttribute('aria-pressed', String(document.body.classList.contains('light-mode')));
+    if (themeIcon) themeIcon.textContent = document.body.classList.contains('light-mode') ? '☾' : '☀';
   });
 }
 const heroArtwork = document.querySelector('.hero-artwork .glass-panel');

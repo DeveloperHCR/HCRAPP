@@ -27,6 +27,9 @@
     .topbar{position:sticky;top:0;z-index:30;backdrop-filter:blur(16px);background:rgba(7,19,31,.82);border-bottom:1px solid var(--border)}
     body.light-mode .topbar{background:rgba(248,251,255,.94)}
     .topbar-inner{width:min(1320px,calc(100% - 1.2rem));margin:0 auto;min-height:64px;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.4rem 0;position:relative}
+    .engine-top-links{display:flex;align-items:center;gap:.35rem;margin-left:.45rem}
+    .engine-top-links a{padding:.48rem .65rem;border:1px solid var(--border);border-radius:999px;color:var(--muted);font-size:.86rem}
+    .engine-top-links a:hover{color:var(--accent);border-color:var(--accent)}
     .brand{display:inline-flex;align-items:center;gap:.55rem;font-weight:700;margin-right:.1rem;line-height:1;white-space:nowrap;flex:0 0 auto;min-width:0}
     .brand-mark{width:34px;height:34px;display:block;flex:0 0 auto;border-radius:50%;object-fit:cover;border:1px solid var(--border);background:var(--surface)}
     .top-actions{display:flex;gap:.4rem;align-items:center;margin-left:auto;flex-wrap:wrap;position:relative}
@@ -153,6 +156,11 @@
         <img class="brand-mark" src="../assets/images/developerhcr-logo.png" alt="DeveloperHCR logo">
         <span>DeveloperHCR</span>
       </a>
+      <nav class="engine-top-links" aria-label="Primary Engine navigation">
+        <a href="home.html">Home</a>
+        <a href="tools.html">Labs</a>
+        <a href="projects.html">Projects</a>
+      </nav>
       <div class="top-actions">
         <button class="avatar-btn" id="avatar-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Account">?</button>
         <div class="account-menu hidden" id="account-menu" role="menu" aria-label="Account menu">
@@ -171,7 +179,7 @@
           </div>
         </div>
       </div>
-      <button class="engine-menu-button" id="engine-menu-button" type="button" aria-controls="engine-menu" aria-expanded="false" aria-label="Open menu" title="Menu"><span aria-hidden="true">⋮</span></button>
+      <button class="engine-menu-button" id="engine-menu-button" type="button" aria-controls="engine-menu" aria-expanded="false" aria-label="Open Other menu" title="Other" style="width:auto;padding:0 .65rem;font-size:.86rem">Other <span aria-hidden="true">▾</span></button>
       <div class="engine-menu" id="engine-menu" hidden>
         <nav class="page-nav" aria-label="All pages">
           <a href="search.html" class="active" aria-current="page">Engine</a>
