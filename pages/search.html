@@ -190,6 +190,8 @@
         </nav>
         <div class="engine-menu-actions">
           <button class="pill-btn" id="open-settings" type="button">Settings</button>
+          <button class="pill-btn" id="engine-reset" type="button">Reset</button>
+          <button class="pill-btn hidden" id="engine-signout" type="button">Logout</button>
           <span class="pill-btn" id="engine-update-countdown" aria-label="Countdown to full update">Update: calculating…</span>
         </div>
       </div>
@@ -247,9 +249,11 @@
         <a class="quick-link" href="services.html"><strong>Services</strong><span>Inner website</span></a>
         <a class="quick-link" href="api.html"><strong>AI &amp; API</strong><span>Inner website</span></a>
         <a class="quick-link" href="downloads.html"><strong>Downloads</strong><span>Inner website / APKs</span></a>
+        <a class="quick-link" href="tools.html"><strong>DeveloperHCR Labs</strong><span>Colorful browser tools</span></a>
         <a class="quick-link" href="documentation.html"><strong>Docs →</strong><span>Guide &amp; documentation</span></a>
         <a class="quick-link" href="gallery.html"><strong>Gallery</strong><span>Inner website</span></a>
         <a class="quick-link" href="devx-os-demo.html"><strong>DevX OS Demo</strong><span>Inner website demo</span></a>
+        <a class="quick-link" href="devx-billing.html"><strong>DevX Billing Demo</strong><span>Billing interface demo</span></a>
         <a class="quick-link" href="contact.html"><strong>Contact</strong><span>Inner website</span></a>
         <a class="quick-link" href="privacy.html"><strong>Privacy</strong><span>Inner website</span></a>
         <a class="quick-link" href="terms.html"><strong>Terms</strong><span>Inner website</span></a>
@@ -522,6 +526,7 @@
       const menuAdminBadge = $('menu-admin-badge'); if (menuAdminBadge) menuAdminBadge.classList.add('hidden');
       const menuSignin = $('menu-signin'); if (menuSignin) menuSignin.classList.toggle('hidden', loggedIn);
       const menuSignout = $('menu-signout'); if (menuSignout) menuSignout.classList.toggle('hidden', !loggedIn);
+      const engineSignout = $('engine-signout'); if (engineSignout) engineSignout.classList.toggle('hidden', !loggedIn);
       const menuAdmin = $('menu-admin'); if (menuAdmin) menuAdmin.classList.add('hidden');
       refreshAiUi();
     }
@@ -548,6 +553,8 @@
     const menuSignin = $('menu-signin'); if (menuSignin) menuSignin.addEventListener('click', () => { const m=$('account-menu'); if (m) m.classList.add('hidden'); });
     const menuAdmin = $('menu-admin'); if (menuAdmin) menuAdmin.addEventListener('click', () => { const m=$('account-menu'); if (m) m.classList.add('hidden'); });
     const menuSignout = $('menu-signout'); if (menuSignout) menuSignout.addEventListener('click', () => { setSession(null); const m=$('account-menu'); if (m) m.classList.add('hidden'); renderAccount(); });
+    const engineSignout = $('engine-signout'); if (engineSignout) engineSignout.addEventListener('click', () => { setSession(null); renderAccount(); });
+    const engineReset = $('engine-reset'); if (engineReset) engineReset.addEventListener('click', () => { if ($('clear-local')) $('clear-local').click(); });
 
     function closeLoginPrompt() { try { closeDialog('login-dialog'); } catch {} }
     const closeLoginBtn = $('close-login-dialog'); if (closeLoginBtn) closeLoginBtn.addEventListener('click', () => closeLoginPrompt());
